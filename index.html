@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090b18">
+    <meta name="description" content="Bounce through a neon world in Bass Bounce.">
+    <title>Bass Bounce</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="game-header">
+        <a class="wordmark" href="./" aria-label="Bass Bounce home">
+          <span class="wordmark-mark" aria-hidden="true">B</span>
+          <span>BASS <strong>BOUNCE</strong></span>
+        </a>
+        <p class="edition">A little rhythm, a lot of bounce.</p>
+      </header>
+
+      <section class="game-panel" aria-label="Bass Bounce game">
+        <div class="game-topbar">
+          <div class="track-label">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="level-name">NEON GROOVE</span>
+          </div>
+          <div class="beat-readout" aria-live="polite">
+            <span class="beat-caption">BEAT</span>
+            <span id="beat-count">—</span>
+            <span class="bpm-readout" id="bpm-readout">110 BPM</span>
+          </div>
+          <div class="game-status" id="game-status" aria-live="polite">Ready when you are</div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="game-canvas" width="960" height="540" aria-label="Game world. Use A and D or the arrow keys to move. Press Space, W, or Up to jump.">
+            Your browser does not support HTML Canvas.
+          </canvas>
+          <div class="canvas-vignette" aria-hidden="true"></div>
+          <div class="start-prompt" id="start-prompt">
+            <p class="eyebrow">FIND YOUR RHYTHM</p>
+            <h1>Ready to<br><span>bounce?</span></h1>
+            <p class="prompt-copy">Move, jump, and find your flow.</p>
+            <button class="button button-primary" id="start-button" type="button">Start bouncing <span aria-hidden="true">→</span></button>
+            <p class="keyboard-hint">or press <kbd>ENTER</kbd></p>
+          </div>
+          <div class="pause-prompt" id="pause-prompt" hidden>
+            <p class="eyebrow">TAKE YOUR TIME</p>
+            <h2>Paused</h2>
+            <button class="button button-primary" id="resume-button" type="button">Keep bouncing <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+
+        <footer class="game-controls">
+          <p><kbd>A</kbd> <kbd>D</kbd> <span>or</span> <kbd>←</kbd> <kbd>→</kbd> <span>move</span><i></i><kbd>SPACE</kbd> <span>jump</span></p>
+          <div class="control-actions">
+            <button class="button button-quiet" id="pause-button" type="button" hidden>Pause <kbd>ESC</kbd></button>
+            <button class="button button-quiet" id="restart-button" type="button" hidden>Restart</button>
+          </div>
+        </footer>
+      </section>
+
+      <p class="page-note">A small world with a big beat.</p>
+    </main>
+  </body>
+</html>
