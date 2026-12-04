@@ -8,6 +8,7 @@ const LAUNCH_DURATION = 0.12;
 export function stepPhysics(player, input, platforms, delta, world) {
   if (delta <= 0) return;
 
+  const wasGrounded = player.grounded;
   if (player.state !== PLAYER_STATE.IDLE) {
     player.stateTime += delta;
   }
@@ -52,12 +53,12 @@ export function stepPhysics(player, input, platforms, delta, world) {
     player.y = landingPlatform.y - player.height;
     player.velocityY = 0;
     player.grounded = true;
-    player.impact = 1;
+    if (!wasGrounded) player.impact = 1;
   } else if (player.y + player.height >= world.height) {
     player.y = world.height - player.height;
     player.velocityY = 0;
     player.grounded = true;
-    player.impact = 1;
+    if (!wasGrounded) player.impact = 1;
   }
 
   if (player.grounded) {
