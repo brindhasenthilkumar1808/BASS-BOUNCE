@@ -2,19 +2,28 @@ import { createInputController } from "../input/input.js";
 import { getLevel } from "../levels/levels.js";
 import { advancePlayerAnimation, createPlayer, resetPlayer } from "../player/player.js";
 import { stepPhysics } from "../physics/physics.js";
+import { PLAYER_PHYSICS } from "../config/physics.js";
 import { drawBackground } from "../render/background.js";
 import { drawBoundaries } from "../render/boundaries.js";
 import { drawObstacles } from "../render/obstacles.js";
 import { drawPlatforms } from "../render/platforms.js";
 import { drawPlayer } from "../render/player.js";
+import {
+  clearPulseEffects,
+  createPulseEffects,
+  drawPulseEffects,
+  triggerPulseEffects,
+  updatePulseEffects,
+} from "../render/pulseEffects.js";
 import { createGameState } from "../state/gameState.js";
 import { createHud } from "../ui/hud.js";
 import { WORLD } from "../world/coordinates.js";
 
-export function createGameEngine({ canvas, context }) {
+export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) {
   const state = createGameState();
   const level = getLevel("neon-groove");
   const player = createPlayer(level.spawn);
+  const pulseEffects = createPulseEffects();
   const hud = createHud();
   let input;
   let animationFrame = 0;
@@ -39,6 +48,7 @@ export function createGameEngine({ canvas, context }) {
     drawBoundaries(context, level.boundaries, WORLD.floorY, beatPhase);
     drawPlatforms(context, level.platforms, beatPhase);
     drawObstacles(context, level.hazards, beatPhase);
+    drawPulseEffects(context, pulseEffects);
     if (state.mode !== "ready") {
       drawPlayer(context, player, beatPhase);
     }
@@ -51,11 +61,19 @@ export function createGameEngine({ canvas, context }) {
 
     if (state.mode === "playing") {
       state.advance(delta);
-      stepPhysics(player, input.read(), level.platforms, delta, WORLD);
+      const result = stepPhysics(player, input.read(), level.platforms, delta, WORLD, physics);
+      if (result.pulseActivated) {
+        triggerPulseEffects(
+          pulseEffects,
+          player.x + player.width / 2,
+          player.y + player.height / 2,
+        );
+      }
+      updatePulseEffects(pulseEffects, delta);
       advancePlayerAnimation(player, delta);
     }
 
-    hud.update(state, level);
+    hud.update(state, level, player);
     render();
     animationFrame = window.requestAnimationFrame(frame);
   }
@@ -66,9 +84,12 @@ export function createGameEngine({ canvas, context }) {
     resizeCanvas();
     resizeObserver = new ResizeObserver(resizeCanvas);
     resizeObserver.observe(canvas);
-    input = createInputController(state, () => resetPlayer(player, level.spawn));
+    input = createInputController(state, () => {
+      resetPlayer(player, level.spawn);
+      clearPulseEffects(pulseEffects);
+    }, canvas);
     lastFrameTime = 0;
-    hud.update(state, level);
+    hud.update(state, level, player);
     render();
     animationFrame = window.requestAnimationFrame(frame);
   }

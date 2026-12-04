@@ -1,32 +1,31 @@
 import { PLAYER_STATE, setPlayerState } from "../player/player.js";
+import { PLAYER_PHYSICS } from "../config/physics.js";
 
-const MOVE_SPEED = 285;
-const JUMP_SPEED = 650;
-const GRAVITY = 1750;
-const LAUNCH_DURATION = 0.12;
-
-export function stepPhysics(player, input, platforms, delta, world) {
-  if (delta <= 0) return;
+export function stepPhysics(player, input, platforms, delta, world, config = PLAYER_PHYSICS) {
+  if (delta <= 0) return { pulseActivated: false };
 
   const wasGrounded = player.grounded;
   if (player.state !== PLAYER_STATE.IDLE) {
     player.stateTime += delta;
   }
 
-  player.velocityX = input.horizontal * MOVE_SPEED;
+  player.velocityX = input.horizontal * config.moveSpeed;
   if (input.horizontal !== 0) player.facing = Math.sign(input.horizontal);
   player.x = Math.max(0, Math.min(world.width - player.width, player.x + player.velocityX * delta));
 
-  if (input.jump && player.grounded) {
-    player.velocityY = -JUMP_SPEED;
+  let pulseActivated = false;
+  if (input.pulse && player.grounded && player.pulseCooldownRemaining <= 0) {
+    player.velocityY = -config.bassPulseImpulse;
     player.grounded = false;
+    player.pulseCooldownRemaining = config.bassPulseCooldown;
     setPlayerState(player, PLAYER_STATE.LAUNCHING);
+    pulseActivated = true;
   }
 
   const previousBottom = player.y + player.height;
   const previousVelocityY = player.velocityY;
-  player.y += previousVelocityY * delta + 0.5 * GRAVITY * delta * delta;
-  player.velocityY += GRAVITY * delta;
+  player.y += previousVelocityY * delta + 0.5 * config.gravity * delta * delta;
+  player.velocityY += config.gravity * delta;
 
   if (player.y < 0) {
     player.y = 0;
@@ -64,7 +63,7 @@ export function stepPhysics(player, input, platforms, delta, world) {
   if (player.grounded) {
     setPlayerState(player, PLAYER_STATE.IDLE);
   } else if (player.state === PLAYER_STATE.LAUNCHING) {
-    if (player.stateTime >= LAUNCH_DURATION) {
+    if (player.stateTime >= config.launchAnimationDuration) {
       setPlayerState(
         player,
         player.velocityY < 0 ? PLAYER_STATE.AIRBORNE : PLAYER_STATE.FALLING,
@@ -76,4 +75,7 @@ export function stepPhysics(player, input, platforms, delta, world) {
       player.velocityY < 0 ? PLAYER_STATE.AIRBORNE : PLAYER_STATE.FALLING,
     );
   }
+
+  player.pulseCooldownRemaining = Math.max(0, player.pulseCooldownRemaining - delta);
+  return { pulseActivated };
 }

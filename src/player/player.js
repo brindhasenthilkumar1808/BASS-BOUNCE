@@ -24,6 +24,7 @@ export function createPlayer(spawn) {
     impact: 0,
     squashX: 1,
     squashY: 1,
+    pulseCooldownRemaining: 0,
   };
   resetPlayer(player, spawn);
   return player;
@@ -42,6 +43,7 @@ export function resetPlayer(player, spawn) {
   player.impact = 0;
   player.squashX = 1;
   player.squashY = 1;
+  player.pulseCooldownRemaining = 0;
 }
 
 export function setPlayerState(player, state) {

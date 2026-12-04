@@ -1,12 +1,12 @@
 const MOVEMENT_KEYS = new Set(["ArrowLeft", "ArrowRight", "KeyA", "KeyD"]);
-const JUMP_KEYS = new Set(["Space", "ArrowUp", "KeyW"]);
+const PULSE_KEYS = new Set(["Space", "ArrowUp", "KeyW"]);
 
-export function createInputController(state, resetPlayer) {
+export function createInputController(state, resetPlayer, canvas) {
   const pressed = new Set();
-  let jumpQueued = false;
+  let pulseQueued = false;
 
   function onKeyDown(event) {
-    if (MOVEMENT_KEYS.has(event.code) || JUMP_KEYS.has(event.code)) {
+    if (MOVEMENT_KEYS.has(event.code) || PULSE_KEYS.has(event.code)) {
       event.preventDefault();
     }
 
@@ -16,6 +16,7 @@ export function createInputController(state, resetPlayer) {
       return;
     }
     if (event.code === "Escape") {
+      clearQueuedInput();
       if (state.mode === "playing") state.pause();
       else if (state.mode === "paused") state.resume();
       return;
@@ -23,14 +24,26 @@ export function createInputController(state, resetPlayer) {
     if (state.mode !== "playing") return;
 
     if (MOVEMENT_KEYS.has(event.code)) pressed.add(event.code);
-    if (JUMP_KEYS.has(event.code)) jumpQueued = true;
+    if (PULSE_KEYS.has(event.code)) pulseQueued = true;
   }
 
   function onKeyUp(event) {
     pressed.delete(event.code);
   }
 
+  function clearQueuedInput() {
+    pressed.clear();
+    pulseQueued = false;
+  }
+
+  function onCanvasPointerDown(event) {
+    if (event.button !== 0 || state.mode !== "playing") return;
+    event.preventDefault();
+    pulseQueued = true;
+  }
+
   function start() {
+    clearQueuedInput();
     resetPlayer();
     state.start();
   }
@@ -38,8 +51,7 @@ export function createInputController(state, resetPlayer) {
   function restart() {
     state.restart();
     resetPlayer();
-    pressed.clear();
-    jumpQueued = false;
+    clearQueuedInput();
   }
 
   function onStartClick() {
@@ -47,10 +59,12 @@ export function createInputController(state, resetPlayer) {
   }
 
   function onResumeClick() {
+    clearQueuedInput();
     state.resume();
   }
 
   function onPauseClick() {
+    clearQueuedInput();
     state.pause();
   }
 
@@ -68,14 +82,15 @@ export function createInputController(state, resetPlayer) {
   restartButton.addEventListener("click", onRestartClick);
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
+  canvas.addEventListener("pointerdown", onCanvasPointerDown);
 
   return {
     read() {
       const horizontal = Number(pressed.has("ArrowRight") || pressed.has("KeyD"))
         - Number(pressed.has("ArrowLeft") || pressed.has("KeyA"));
-      const jump = jumpQueued;
-      jumpQueued = false;
-      return { horizontal, jump };
+      const pulse = pulseQueued;
+      pulseQueued = false;
+      return { horizontal, pulse };
     },
     dispose() {
       startButton.removeEventListener("click", onStartClick);
@@ -84,6 +99,7 @@ export function createInputController(state, resetPlayer) {
       restartButton.removeEventListener("click", onRestartClick);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
+      canvas.removeEventListener("pointerdown", onCanvasPointerDown);
       pressed.clear();
     },
   };

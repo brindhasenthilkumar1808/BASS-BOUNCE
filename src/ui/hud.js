@@ -10,7 +10,7 @@ export function createHud() {
   const resumeButton = document.querySelector("#resume-button");
   const restartButton = document.querySelector("#restart-button");
 
-  function update(state, level) {
+  function update(state, level, player) {
     const beat = Math.floor(state.elapsed * level.bpm / 60) + 1;
     levelName.textContent = level.name;
     bpmReadout.textContent = `${level.bpm} BPM`;
@@ -19,7 +19,11 @@ export function createHud() {
       ? "Ready when you are"
       : state.mode === "paused"
         ? "Taking a breather"
-        : "Keep the rhythm";
+        : player.pulseCooldownRemaining > 0
+          ? "Bass recharging"
+          : player.grounded
+            ? "Pulse ready"
+            : "Pulse ready on landing";
     startPrompt.hidden = state.mode !== "ready";
     pausePrompt.hidden = state.mode !== "paused";
     startButton.hidden = state.mode !== "ready";
