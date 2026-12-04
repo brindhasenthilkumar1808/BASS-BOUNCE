@@ -1,11 +1,12 @@
 import { createInputController } from "../input/input.js";
 import { getLevel } from "../levels/levels.js";
-import { createPlayer, resetPlayer } from "../player/player.js";
+import { advancePlayerAnimation, createPlayer, resetPlayer } from "../player/player.js";
 import { stepPhysics } from "../physics/physics.js";
 import { drawBackground } from "../render/background.js";
 import { drawBoundaries } from "../render/boundaries.js";
 import { drawObstacles } from "../render/obstacles.js";
 import { drawPlatforms } from "../render/platforms.js";
+import { drawPlayer } from "../render/player.js";
 import { createGameState } from "../state/gameState.js";
 import { createHud } from "../ui/hud.js";
 import { WORLD } from "../world/coordinates.js";
@@ -28,25 +29,6 @@ export function createGameEngine({ canvas, context }) {
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   }
 
-  function drawPlayer(beatPhase) {
-    const centerX = player.x + player.width / 2;
-    const centerY = player.y + player.height / 2;
-    context.save();
-    context.shadowColor = "#ff63c3";
-    context.shadowBlur = 17 + beatPhase * 11;
-    context.fillStyle = "#ff76ca";
-    context.beginPath();
-    context.roundRect(player.x, player.y, player.width, player.height, 9);
-    context.fill();
-    context.shadowBlur = 0;
-    context.fillStyle = "#34122f";
-    context.beginPath();
-    context.arc(centerX - 4, centerY - 2, 1.7, 0, Math.PI * 2);
-    context.arc(centerX + 4, centerY - 2, 1.7, 0, Math.PI * 2);
-    context.fill();
-    context.restore();
-  }
-
   function render() {
     const beatLength = 60 / level.bpm;
     const beatPhase = state.mode === "playing"
@@ -58,7 +40,7 @@ export function createGameEngine({ canvas, context }) {
     drawPlatforms(context, level.platforms, beatPhase);
     drawObstacles(context, level.hazards, beatPhase);
     if (state.mode !== "ready") {
-      drawPlayer(beatPhase);
+      drawPlayer(context, player, beatPhase);
     }
   }
 
@@ -69,7 +51,8 @@ export function createGameEngine({ canvas, context }) {
 
     if (state.mode === "playing") {
       state.advance(delta);
-      stepPhysics(player, input.read(), level.platforms, delta, WORLD.width);
+      stepPhysics(player, input.read(), level.platforms, delta, WORLD);
+      advancePlayerAnimation(player, delta);
     }
 
     hud.update(state, level);
