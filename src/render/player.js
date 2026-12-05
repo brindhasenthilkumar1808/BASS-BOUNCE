@@ -14,6 +14,9 @@ export function drawPlayer(context, player, beatPulse) {
   context.save();
   context.translate(centerX, centerY);
   context.scale(player.squashX, player.squashY);
+  if (player.invulnerabilityRemaining > 0 && Math.floor(player.invulnerabilityRemaining * 16) % 2 === 0) {
+    context.globalAlpha = 0.35;
+  }
   context.shadowColor = "#ff63c3";
   context.shadowBlur = 14 + beatPulse * 12;
 

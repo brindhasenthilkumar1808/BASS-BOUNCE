@@ -13,6 +13,10 @@ export function createInputController(state, resetPlayer, canvas) {
     if (event.repeat) return;
     if (event.code === "Enter") {
       if (state.mode === "ready") state.start();
+      else if (state.mode === "gameover" || state.mode === "complete") {
+        restart();
+        start();
+      }
       return;
     }
     if (event.code === "Escape") {
@@ -72,14 +76,21 @@ export function createInputController(state, resetPlayer, canvas) {
     restart();
   }
 
+  function onGameOverRestartClick() {
+    restart();
+    start();
+  }
+
   const startButton = document.querySelector("#start-button");
   const resumeButton = document.querySelector("#resume-button");
   const pauseButton = document.querySelector("#pause-button");
   const restartButton = document.querySelector("#restart-button");
+  const gameOverRestartButton = document.querySelector("#gameover-restart");
   startButton.addEventListener("click", onStartClick);
   resumeButton.addEventListener("click", onResumeClick);
   pauseButton.addEventListener("click", onPauseClick);
   restartButton.addEventListener("click", onRestartClick);
+  gameOverRestartButton.addEventListener("click", onGameOverRestartClick);
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   canvas.addEventListener("pointerdown", onCanvasPointerDown);
@@ -97,6 +108,7 @@ export function createInputController(state, resetPlayer, canvas) {
       resumeButton.removeEventListener("click", onResumeClick);
       pauseButton.removeEventListener("click", onPauseClick);
       restartButton.removeEventListener("click", onRestartClick);
+      gameOverRestartButton.removeEventListener("click", onGameOverRestartClick);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       canvas.removeEventListener("pointerdown", onCanvasPointerDown);

@@ -21,6 +21,12 @@ export function createGameState() {
     resume() {
       if (mode === "paused") mode = "playing";
     },
+    gameOver() {
+      if (mode === "playing") mode = "gameover";
+    },
+    complete() {
+      if (mode === "playing") mode = "complete";
+    },
     restart() {
       elapsed = 0;
       mode = "ready";

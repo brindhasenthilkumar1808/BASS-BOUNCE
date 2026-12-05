@@ -4,4 +4,7 @@ export const PLAYER_PHYSICS = Object.freeze({
   bassPulseImpulse: 650,
   bassPulseCooldown: 0.48,
   launchAnimationDuration: 0.12,
+  hazardBounceImpulse: 390,
+  hazardKnockbackSpeed: 260,
+  hazardInvulnerability: 0.9,
 });

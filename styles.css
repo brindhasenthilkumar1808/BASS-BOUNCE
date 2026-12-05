@@ -121,10 +121,24 @@ button {
 }
 
 .beat-caption,
-.bpm-readout {
+.bpm-readout,
+.health-caption {
   color: var(--muted);
   font-size: 10px;
   letter-spacing: 0.13em;
+}
+
+.health-readout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "DM Mono", Consolas, monospace;
+}
+
+#health-count {
+  color: #ff9bdc;
+  font-size: 12px;
+  letter-spacing: 0.08em;
 }
 
 #beat-count {
@@ -336,6 +350,14 @@ kbd {
 
   .beat-readout {
     gap: 6px;
+  }
+
+  .health-readout {
+    gap: 5px;
+  }
+
+  .health-caption {
+    display: none;
   }
 
   .game-controls {

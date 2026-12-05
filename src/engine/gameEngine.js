@@ -1,10 +1,12 @@
 import { createInputController } from "../input/input.js";
 import { getLevel } from "../levels/levels.js";
+import { intersectsAabb } from "../physics/collision.js";
 import { advancePlayerAnimation, createPlayer, resetPlayer } from "../player/player.js";
 import { stepPhysics } from "../physics/physics.js";
 import { PLAYER_PHYSICS } from "../config/physics.js";
 import { drawBackground } from "../render/background.js";
 import { drawBoundaries } from "../render/boundaries.js";
+import { drawDestination } from "../render/destination.js";
 import { drawObstacles } from "../render/obstacles.js";
 import { drawPlatforms } from "../render/platforms.js";
 import { drawPlayer } from "../render/player.js";
@@ -48,6 +50,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
     drawBoundaries(context, level.boundaries, WORLD.floorY, beatPhase);
     drawPlatforms(context, level.platforms, beatPhase);
     drawObstacles(context, level.hazards, beatPhase);
+    drawDestination(context, level.destination, beatPhase);
     drawPulseEffects(context, pulseEffects);
     if (state.mode !== "ready") {
       drawPlayer(context, player, beatPhase);
@@ -61,7 +64,15 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
 
     if (state.mode === "playing") {
       state.advance(delta);
-      const result = stepPhysics(player, input.read(), level.platforms, delta, WORLD, physics);
+      const result = stepPhysics(
+        player,
+        input.read(),
+        level.platforms,
+        level.hazards,
+        delta,
+        WORLD,
+        physics,
+      );
       if (result.pulseActivated) {
         triggerPulseEffects(
           pulseEffects,
@@ -69,6 +80,8 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
           player.y + player.height / 2,
         );
       }
+      if (result.gameOver) state.gameOver();
+      else if (player.grounded && intersectsAabb(player, level.destination)) state.complete();
       updatePulseEffects(pulseEffects, delta);
       advancePlayerAnimation(player, delta);
     }

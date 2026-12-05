@@ -25,6 +25,11 @@ export function createPlayer(spawn) {
     squashX: 1,
     squashY: 1,
     pulseCooldownRemaining: 0,
+    health: 3,
+    maxHealth: 3,
+    invulnerabilityRemaining: 0,
+    hitFeedbackRemaining: 0,
+    activeHazards: new Set(),
   };
   resetPlayer(player, spawn);
   return player;
@@ -44,6 +49,10 @@ export function resetPlayer(player, spawn) {
   player.squashX = 1;
   player.squashY = 1;
   player.pulseCooldownRemaining = 0;
+  player.health = player.maxHealth;
+  player.invulnerabilityRemaining = 0;
+  player.hitFeedbackRemaining = 0;
+  player.activeHazards.clear();
 }
 
 export function setPlayerState(player, state) {

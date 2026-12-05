@@ -30,6 +30,10 @@
             <span id="beat-count">—</span>
             <span class="bpm-readout" id="bpm-readout">110 BPM</span>
           </div>
+          <div class="health-readout" aria-live="polite">
+            <span class="health-caption">ENERGY</span>
+            <span id="health-count">3/3</span>
+          </div>
           <div class="game-status" id="game-status" aria-live="polite">Ready when you are</div>
         </div>
 
@@ -49,6 +53,12 @@
             <p class="eyebrow">TAKE YOUR TIME</p>
             <h2>Paused</h2>
             <button class="button button-primary" id="resume-button" type="button">Keep bouncing <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="pause-prompt game-over-prompt" id="gameover-prompt" hidden>
+            <p class="eyebrow">OUT OF GROOVE</p>
+            <h2>One more try?</h2>
+            <p class="prompt-copy">Watch the spikes and find your rhythm.</p>
+            <button class="button button-primary" id="gameover-restart" type="button">Play again <span aria-hidden="true">→</span></button>
           </div>
         </div>
 
