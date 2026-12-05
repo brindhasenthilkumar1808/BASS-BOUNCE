@@ -5,8 +5,20 @@ export function createLevelProgression(level, eventTarget = new EventTarget()) {
     throw new Error(`Level ${level.id} must define objectives.`);
   }
 
+  const platformIds = new Set();
+  for (const platform of level.platforms) {
+    if (!platform.id) continue;
+    if (platformIds.has(platform.id)) {
+      throw new Error(`Duplicate platform id in level ${level.id}: ${platform.id}`);
+    }
+    platformIds.add(platform.id);
+  }
+
   const ids = new Set();
   const objectives = level.objectives.map((objective) => {
+    if (!objective.id || !objective.label) {
+      throw new Error(`Level ${level.id} objectives require an id and label.`);
+    }
     if (ids.has(objective.id)) {
       throw new Error(`Duplicate objective id in level ${level.id}: ${objective.id}`);
     }
@@ -22,6 +34,14 @@ export function createLevelProgression(level, eventTarget = new EventTarget()) {
     if (objective.type === "platform-landings") {
       if (!Array.isArray(objective.platformIds) || objective.platformIds.length === 0) {
         throw new Error(`Objective ${objective.id} requires platform ids.`);
+      }
+      if (new Set(objective.platformIds).size !== objective.platformIds.length) {
+        throw new Error(`Objective ${objective.id} contains duplicate platform ids.`);
+      }
+      for (const platformId of objective.platformIds) {
+        if (!platformIds.has(platformId)) {
+          throw new Error(`Objective ${objective.id} references unknown platform: ${platformId}`);
+        }
       }
       return { ...objective, landedPlatforms: new Set() };
     }
