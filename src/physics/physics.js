@@ -68,6 +68,7 @@ export function stepPhysics(
   }
 
   const landed = player.grounded && !wasGrounded;
+  const landedPlatform = landed ? contacts.groundedPlatform : undefined;
   if (landed) player.impact = 1;
 
   let hazardHit = false;
@@ -111,5 +112,5 @@ export function stepPhysics(
   }
 
   player.pulseCooldownRemaining = Math.max(0, player.pulseCooldownRemaining - delta);
-  return { pulseActivated, hazardHit, gameOver, landed };
+  return { pulseActivated, hazardHit, gameOver, landed, landedPlatform };
 }

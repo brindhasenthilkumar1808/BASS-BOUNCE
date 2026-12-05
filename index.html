@@ -36,6 +36,7 @@
           </div>
           <div class="game-status" id="game-status" aria-live="polite">Ready when you are</div>
         </div>
+        <div class="objective-progress" id="objective-progress" role="status" aria-label="Level objectives" aria-live="polite"></div>
 
         <div class="canvas-wrap">
           <canvas id="game-canvas" width="960" height="540" aria-label="Game world. Use A and D or the arrow keys to move. Press Space, W, Up, or click the game to trigger a bass pulse.">
@@ -59,6 +60,11 @@
             <h2>One more try?</h2>
             <p class="prompt-copy">Watch the spikes and find your rhythm.</p>
             <button class="button button-primary" id="gameover-restart" type="button">Play again <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="pause-prompt victory-prompt" id="victory-prompt" hidden>
+            <p class="eyebrow">LEVEL COMPLETE</p>
+            <h2>In the groove!</h2>
+            <p class="prompt-copy">Every objective cleared. You owned the beat.</p>
           </div>
         </div>
 

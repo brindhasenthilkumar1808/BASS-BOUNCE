@@ -1,5 +1,6 @@
 import { createInputController } from "../input/input.js";
 import { getLevel } from "../levels/levels.js";
+import { createLevelProgression } from "../levels/progression.js";
 import { intersectsAabb } from "../physics/collision.js";
 import { advancePlayerAnimation, createPlayer, resetPlayer } from "../player/player.js";
 import { stepPhysics } from "../physics/physics.js";
@@ -7,6 +8,13 @@ import { PLAYER_PHYSICS } from "../config/physics.js";
 import { drawBackground } from "../render/background.js";
 import { drawBoundaries } from "../render/boundaries.js";
 import { drawDestination } from "../render/destination.js";
+import {
+  clearCompletionEffects,
+  createCompletionEffects,
+  drawCompletionEffects,
+  triggerCompletionEffects,
+  updateCompletionEffects,
+} from "../render/completionEffects.js";
 import { drawObstacles } from "../render/obstacles.js";
 import { drawPlatforms } from "../render/platforms.js";
 import { drawPlayer } from "../render/player.js";
@@ -24,8 +32,10 @@ import { WORLD } from "../world/coordinates.js";
 export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) {
   const state = createGameState();
   const level = getLevel("neon-groove");
+  const progression = createLevelProgression(level, window);
   const player = createPlayer(level.spawn);
   const pulseEffects = createPulseEffects();
+  const completionEffects = createCompletionEffects();
   const hud = createHud();
   let input;
   let animationFrame = 0;
@@ -52,6 +62,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
     drawObstacles(context, level.hazards, beatPhase);
     drawDestination(context, level.destination, beatPhase);
     drawPulseEffects(context, pulseEffects);
+    drawCompletionEffects(context, completionEffects);
     if (state.mode !== "ready") {
       drawPlayer(context, player, beatPhase);
     }
@@ -74,19 +85,33 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
         physics,
       );
       if (result.pulseActivated) {
+        progression.recordPulseLaunch();
         triggerPulseEffects(
           pulseEffects,
           player.x + player.width / 2,
           player.y + player.height / 2,
         );
       }
+      if (result.landedPlatform?.id) {
+        progression.recordPlatformLanding(result.landedPlatform.id);
+      }
       if (result.gameOver) state.gameOver();
-      else if (player.grounded && intersectsAabb(player, level.destination)) state.complete();
+      else if (player.grounded
+        && intersectsAabb(player, level.destination)
+        && progression.activateDestination()) {
+        state.complete();
+        triggerCompletionEffects(
+          completionEffects,
+          level.destination.x + level.destination.width / 2,
+          level.destination.y + 28,
+        );
+      }
       updatePulseEffects(pulseEffects, delta);
       advancePlayerAnimation(player, delta);
     }
 
-    hud.update(state, level, player);
+    updateCompletionEffects(completionEffects, delta);
+    hud.update(state, level, player, progression.getProgress());
     render();
     animationFrame = window.requestAnimationFrame(frame);
   }
@@ -99,10 +124,12 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
     resizeObserver.observe(canvas);
     input = createInputController(state, () => {
       resetPlayer(player, level.spawn);
+      progression.reset();
       clearPulseEffects(pulseEffects);
+      clearCompletionEffects(completionEffects);
     }, canvas);
     lastFrameTime = 0;
-    hud.update(state, level, player);
+    hud.update(state, level, player, progression.getProgress());
     render();
     animationFrame = window.requestAnimationFrame(frame);
   }

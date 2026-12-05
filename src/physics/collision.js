@@ -132,9 +132,9 @@ export function moveWithCollisions(player, displacementX, displacementY, platfor
     if (remainingTime === 0) break;
   }
 
-  const grounded = platforms.some((platform) => (
+  const groundedPlatform = platforms.find((platform) => (
     Math.abs(player.y + player.height - platform.y) < 1e-7
       && overlapsOnAxis(player.x, player.x + player.width, platform.x, platform.x + platform.width)
   ));
-  return { grounded, hazardHit };
+  return { grounded: Boolean(groundedPlatform), groundedPlatform, hazardHit };
 }
