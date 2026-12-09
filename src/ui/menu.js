@@ -14,6 +14,7 @@ export function createMenu({ campaign, onStartLevel }) {
   const quietMode = document.querySelector("#setting-quiet-mode");
   const volumeControl = document.querySelector("#setting-volume");
   const volumeValue = document.querySelector("#setting-volume-value");
+  const resetProgressButton = document.querySelector("#reset-progress");
   let activeScreen = "main";
   let messageTimer;
 
@@ -43,7 +44,13 @@ export function createMenu({ campaign, onStartLevel }) {
       number.textContent = String(index + 1).padStart(2, "0");
       const copy = document.createElement("span");
       copy.className = "level-card-copy";
-      copy.innerHTML = `<b>${getLevel(levelId).name}</b><small>${completed ? "Completed" : unlocked ? "Available" : "Locked"}</small>`;
+      const level = getLevel(levelId);
+      const bestScore = snapshot.highestScores[levelId];
+      const bestTime = snapshot.bestTimes[levelId];
+      const record = bestScore !== undefined && bestTime !== undefined
+        ? `<em>${String(bestScore).padStart(6, "0")} · ${formatTime(bestTime)}</em>`
+        : "";
+      copy.innerHTML = `<b>${level.name}</b><small>${completed ? "Completed" : unlocked ? "Available" : "Locked"}</small>${record}`;
       const marker = document.createElement("span");
       marker.className = "level-card-marker";
       marker.textContent = completed ? "✓" : unlocked ? "↗" : "•";
@@ -147,6 +154,14 @@ export function createMenu({ campaign, onStartLevel }) {
     saveSettings();
   }
 
+  function onResetProgress() {
+    if (!window.confirm("Reset all unlocked levels, scores, and best times?")) return;
+    campaign.resetProgress();
+    showScreen("levels");
+    showMessage("Progress reset. Level 1 is ready.");
+    updateContinueCopy();
+  }
+
   function onKeyDown(event) {
     if (event.code === "Escape" && root.hidden === false && activeScreen !== "main") {
       showScreen("main");
@@ -157,6 +172,7 @@ export function createMenu({ campaign, onStartLevel }) {
   reducedMotion.addEventListener("change", onSettingChange);
   quietMode.addEventListener("change", onSettingChange);
   volumeControl.addEventListener("input", onVolumeChange);
+  resetProgressButton.addEventListener("click", onResetProgress);
   window.addEventListener("keydown", onKeyDown);
   loadSettings();
   updateContinueCopy();
@@ -176,7 +192,13 @@ export function createMenu({ campaign, onStartLevel }) {
       reducedMotion.removeEventListener("change", onSettingChange);
       quietMode.removeEventListener("change", onSettingChange);
       volumeControl.removeEventListener("input", onVolumeChange);
+      resetProgressButton.removeEventListener("click", onResetProgress);
       window.removeEventListener("keydown", onKeyDown);
     },
   };
+}
+
+function formatTime(seconds) {
+  const totalSeconds = Math.max(0, Math.ceil(seconds));
+  return `${String(Math.floor(totalSeconds / 60)).padStart(2, "0")}:${String(totalSeconds % 60).padStart(2, "0")}`;
 }

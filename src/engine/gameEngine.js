@@ -157,7 +157,11 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
       else if (player.grounded
         && intersectsAabb(player, level.destination)
         && progression.activateDestination()) {
-        campaign.completeLevel(level.id, { objectives: progression.getProgress() });
+        campaign.completeLevel(level.id, {
+          objectives: progression.getProgress(),
+          score: state.score + 1000,
+          completionTime: state.elapsed,
+        });
         state.addScore(1000);
         state.complete();
         triggerCompletionEffects(

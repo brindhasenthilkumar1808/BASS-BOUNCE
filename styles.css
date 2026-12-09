@@ -592,6 +592,22 @@ button {
   accent-color: var(--cyan);
 }
 
+.reset-progress-button {
+  min-height: 38px;
+  border: 1px solid rgba(255, 155, 123, 0.3);
+  border-radius: 8px;
+  background: rgba(255, 155, 123, 0.05);
+  color: #ffb28b;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.reset-progress-button:hover,
+.reset-progress-button:focus-visible {
+  background: rgba(255, 155, 123, 0.11);
+}
+
 .volume-setting {
   display: flex !important;
   align-items: center;
