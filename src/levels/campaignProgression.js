@@ -1,35 +1,147 @@
 import { getLevel } from "./levels.js";
 import { LEVEL_COMPLETED_EVENT } from "./progression.js";
 
-export function createCampaignProgression(levelIds, eventTarget = new EventTarget()) {
-  if (levelIds.length === 0) throw new Error("Campaign progression requires at least one level.");
+export const CAMPAIGN_PROGRESS_KEY = "bass-bounce:campaign-progress:v1";
 
-  const unlockedLevels = new Set([levelIds[0]]);
-
-  function onLevelCompleted(event) {
-    const detail = event.detail;
-    if (!detail || !Array.isArray(detail.objectives)) return;
-
-    const levelIndex = levelIds.indexOf(detail.levelId);
-    if (levelIndex < 0 || levelIndex >= levelIds.length - 1) return;
-
-    const level = getLevel(detail.levelId);
-    const verifiedObjectives = new Map(
-      detail.objectives.map((objective) => [objective.id, objective.complete]),
-    );
-    const validCompletion = level.objectives.length === verifiedObjectives.size
-      && level.objectives.every((objective) => verifiedObjectives.get(objective.id) === true);
-    if (validCompletion) unlockedLevels.add(levelIds[levelIndex + 1]);
+export function createCampaignProgression(levelIds, host = globalThis) {
+  if (!Array.isArray(levelIds) || levelIds.length === 0) {
+    throw new Error("Campaign progression requires at least one level.");
+  }
+  if (new Set(levelIds).size !== levelIds.length) {
+    throw new Error("Campaign progression requires unique level ids.");
   }
 
-  eventTarget.addEventListener(LEVEL_COMPLETED_EVENT, onLevelCompleted);
+  const storage = getStorage(host);
+  let unlockedLevels = new Set();
+  let completedLevels = new Map();
+
+  function isKnownLevel(levelId) {
+    return levelIds.includes(levelId);
+  }
+
+  function validateCompletionData(levelId, completionData) {
+    if (!isKnownLevel(levelId) || !completionData || !Array.isArray(completionData.objectives)) return false;
+    const level = getLevel(levelId);
+    const objectiveMap = new Map();
+    for (const objective of completionData.objectives) {
+      if (!objective || typeof objective.id !== "string" || objectiveMap.has(objective.id)) return false;
+      objectiveMap.set(objective.id, objective);
+    }
+    return objectiveMap.size === level.objectives.length
+      && level.objectives.every((objective) => {
+        const result = objectiveMap.get(objective.id);
+        return result?.complete === true
+          && Number.isFinite(result.current)
+          && Number.isFinite(result.target)
+          && result.current >= result.target;
+      });
+  }
+
+  function calculateSequentialState(records) {
+    const unlocked = new Set([levelIds[0]]);
+    const completed = new Map();
+    for (let index = 0; index < levelIds.length; index += 1) {
+      const levelId = levelIds[index];
+      const record = records?.[levelId];
+      if (!record || !validateCompletionData(levelId, record)) break;
+      completed.set(levelId, record);
+      if (levelIds[index + 1]) unlocked.add(levelIds[index + 1]);
+    }
+    return { unlocked, completed };
+  }
+
+  function getProgressSnapshot() {
+    return {
+      unlockedLevels: [...unlockedLevels],
+      completedLevels: [...completedLevels.keys()],
+    };
+  }
+
+  function saveProgress() {
+    try {
+      storage?.setItem(CAMPAIGN_PROGRESS_KEY, JSON.stringify({
+        records: Object.fromEntries(completedLevels),
+      }));
+    } catch {
+      // Session progress remains usable when localStorage is unavailable.
+    }
+    return getProgressSnapshot();
+  }
+
+  function loadProgress() {
+    let persisted;
+    try {
+      persisted = JSON.parse(storage?.getItem(CAMPAIGN_PROGRESS_KEY) || "null");
+    } catch {
+      persisted = null;
+    }
+    const next = calculateSequentialState(persisted?.records);
+    unlockedLevels = next.unlocked;
+    completedLevels = next.completed;
+    saveProgress();
+    return getProgressSnapshot();
+  }
+
+  function isLevelUnlocked(levelId) {
+    loadProgress();
+    return unlockedLevels.has(levelId);
+  }
+
+  function unlockNextLevel(levelId) {
+    loadProgress();
+    const index = levelIds.indexOf(levelId);
+    const nextLevelId = levelIds[index + 1];
+    if (index < 0 || !nextLevelId || !completedLevels.has(levelId)) return false;
+    unlockedLevels.add(nextLevelId);
+    saveProgress();
+    return true;
+  }
+
+  function completeLevel(levelId, completionData) {
+    loadProgress();
+    if (!unlockedLevels.has(levelId) || !validateCompletionData(levelId, completionData)) return false;
+    completedLevels.set(levelId, { objectives: completionData.objectives });
+    saveProgress();
+    unlockNextLevel(levelId);
+    return true;
+  }
+
+  function startLevel(levelId) {
+    return isLevelUnlocked(levelId) ? getLevel(levelId) : null;
+  }
+
+  function getNextLevelId(levelId) {
+    const index = levelIds.indexOf(levelId);
+    return index >= 0 ? levelIds[index + 1] : undefined;
+  }
+
+  function onLevelCompleted(event) {
+    completeLevel(event.detail?.levelId, event.detail);
+  }
+
+  host.addEventListener?.(LEVEL_COMPLETED_EVENT, onLevelCompleted);
+  loadProgress();
 
   return {
-    isUnlocked(levelId) {
-      return unlockedLevels.has(levelId);
-    },
+    isLevelUnlocked,
+    completeLevel,
+    unlockNextLevel,
+    startLevel,
+    saveProgress,
+    loadProgress,
+    getNextLevelId,
+    getProgressSnapshot,
+    validateCompletionData,
     dispose() {
-      eventTarget.removeEventListener(LEVEL_COMPLETED_EVENT, onLevelCompleted);
+      host.removeEventListener?.(LEVEL_COMPLETED_EVENT, onLevelCompleted);
     },
   };
+}
+
+function getStorage(host) {
+  try {
+    return host?.localStorage || null;
+  } catch {
+    return null;
+  }
 }

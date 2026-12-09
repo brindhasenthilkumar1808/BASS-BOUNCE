@@ -39,7 +39,7 @@ import { WORLD } from "../world/coordinates.js";
 export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) {
   const state = createGameState();
   const campaign = createCampaignProgression(getLevelIds(), window);
-  let level = getLevel("level-1");
+  let level = campaign.startLevel("level-1") || getLevel("level-1");
   let progression = createLevelProgression(level, window);
   let hazards = createHazardRuntime(level.hazards);
   const player = createPlayer(level.spawn);
@@ -115,6 +115,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
       else if (player.grounded
         && intersectsAabb(player, level.destination)
         && progression.activateDestination()) {
+        campaign.completeLevel(level.id, { objectives: progression.getProgress() });
         state.complete();
         triggerCompletionEffects(
           completionEffects,
@@ -133,8 +134,8 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
       player,
       progression.getProgress(),
       state.mode === "complete"
-        && level.id === "level-1"
-        && campaign.isUnlocked("level-2"),
+        && Boolean(campaign.getNextLevelId(level.id))
+        && campaign.isLevelUnlocked(campaign.getNextLevelId(level.id)),
     );
     render();
     animationFrame = window.requestAnimationFrame(frame);
@@ -155,8 +156,11 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
     }
 
     function loadNextLevel() {
-      if (state.mode !== "complete" || !campaign.isUnlocked("level-2")) return;
-      level = getLevel("level-2");
+      if (state.mode !== "complete") return;
+      const nextLevelId = campaign.getNextLevelId(level.id);
+      const nextLevel = nextLevelId && campaign.startLevel(nextLevelId);
+      if (!nextLevel) return;
+      level = nextLevel;
       progression = createLevelProgression(level, window);
       hazards = createHazardRuntime(level.hazards);
       state.restart();
