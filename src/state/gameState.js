@@ -1,6 +1,9 @@
 export function createGameState() {
   let mode = "ready";
   let elapsed = 0;
+  let timeLimit = 0;
+  let timeRemaining = 0;
+  let score = 0;
 
   return {
     get mode() {
@@ -9,9 +12,23 @@ export function createGameState() {
     get elapsed() {
       return elapsed;
     },
+    get timeRemaining() {
+      return timeRemaining;
+    },
+    get score() {
+      return score;
+    },
+    configure({ timeLimit: nextTimeLimit = 0 } = {}) {
+      timeLimit = Math.max(0, nextTimeLimit);
+      timeRemaining = timeLimit;
+    },
+    addScore(points) {
+      score = Math.max(0, score + points);
+    },
     start() {
       if (mode === "ready") {
         elapsed = 0;
+        timeRemaining = timeLimit;
         mode = "playing";
       }
     },
@@ -29,10 +46,15 @@ export function createGameState() {
     },
     restart() {
       elapsed = 0;
+      timeRemaining = timeLimit;
+      score = 0;
       mode = "ready";
     },
     advance(delta) {
-      if (mode === "playing") elapsed += delta;
+      if (mode === "playing") {
+        elapsed += delta;
+        timeRemaining = Math.max(0, timeRemaining - delta);
+      }
     },
   };
 }

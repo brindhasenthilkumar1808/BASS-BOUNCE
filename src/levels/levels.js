@@ -5,6 +5,7 @@ const levels = {
     id: "level-1",
     name: "FIRST DROP",
     bpm: 110,
+    timeLimit: 90,
     spawn: { x: 86, y: 432 },
     boundaries: { left: 2, right: WORLD.width - 2, top: 62 },
     platforms: [
@@ -32,6 +33,7 @@ const levels = {
     id: "level-2",
     name: "DUAL SYNC",
     bpm: 124,
+    timeLimit: 75,
     spawn: { x: 42, y: 432 },
     boundaries: { left: 2, right: WORLD.width - 2, top: 62 },
     platforms: [

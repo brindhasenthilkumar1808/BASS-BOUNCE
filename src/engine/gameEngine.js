@@ -51,6 +51,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
   let lastFrameTime = 0;
   let resizeObserver;
   let initialized = false;
+  state.configure({ timeLimit: level.timeLimit });
 
   function resizeCanvas() {
     const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
@@ -96,6 +97,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
         physics,
       );
       if (result.pulseActivated) {
+        state.addScore(100);
         progression.recordPulseLaunch(
           player.x + player.width / 2,
           player.y + player.height / 2,
@@ -110,12 +112,14 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
       }
       if (result.landedPlatform?.id) {
         progression.recordPlatformLanding(result.landedPlatform.id);
+        state.addScore(250);
       }
       if (result.gameOver) state.gameOver();
       else if (player.grounded
         && intersectsAabb(player, level.destination)
         && progression.activateDestination()) {
         campaign.completeLevel(level.id, { objectives: progression.getProgress() });
+        state.addScore(1000);
         state.complete();
         triggerCompletionEffects(
           completionEffects,
@@ -163,6 +167,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
       level = nextLevel;
       progression = createLevelProgression(level, window);
       hazards = createHazardRuntime(level.hazards);
+      state.configure({ timeLimit: level.timeLimit });
       state.restart();
       resetPlayer(player, level.spawn);
       clearPulseEffects(pulseEffects);

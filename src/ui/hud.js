@@ -3,6 +3,10 @@ export function createHud() {
   const beatCount = document.querySelector("#beat-count");
   const healthCount = document.querySelector("#health-count");
   const levelName = document.querySelector("#level-name");
+  const levelNumber = document.querySelector("#level-number");
+  const scoreCount = document.querySelector("#score-count");
+  const timerCount = document.querySelector("#timer-count");
+  const pulseStatus = document.querySelector("#pulse-status");
   const bpmReadout = document.querySelector("#bpm-readout");
   const startPrompt = document.querySelector("#start-prompt");
   const pausePrompt = document.querySelector("#pause-prompt");
@@ -21,7 +25,16 @@ export function createHud() {
 
   function update(state, level, player, objectives, canAdvance) {
     const beat = Math.floor(state.elapsed * level.bpm / 60) + 1;
+    const levelIdNumber = Number.parseInt(level.id.replace("level-", ""), 10) || 1;
+    const pulseReady = state.mode === "playing" && player.grounded && player.pulseCooldownRemaining <= 0;
+    const pulseCharging = player.pulseCooldownRemaining > 0;
     levelName.textContent = level.name;
+    levelNumber.textContent = String(levelIdNumber).padStart(2, "0");
+    scoreCount.textContent = String(state.score).padStart(6, "0");
+    timerCount.textContent = formatTime(state.timeRemaining);
+    timerCount.classList.toggle("timer-warning", state.timeRemaining > 0 && state.timeRemaining <= 10);
+    pulseStatus.textContent = pulseReady ? "READY" : pulseCharging ? "CHARGING" : "AIRBORNE";
+    pulseStatus.className = pulseReady ? "pulse-ready" : "pulse-waiting";
     healthCount.textContent = `${player.health}/${player.maxHealth}`;
     bpmReadout.textContent = `${level.bpm} BPM`;
     beatCount.textContent = state.mode === "ready" ? "—" : String(beat).padStart(2, "0");
@@ -66,7 +79,15 @@ export function createHud() {
         const targetStatus = objective.targets.length > 0
           ? ` · ${objective.targets.map(({ id, state }) => `${id.replace("target-", "").toUpperCase()} ${state === "activated" ? "SYNCED" : "READY"}`).join(" · ")}`
           : "";
-        item.textContent = `${objective.complete ? "DONE" : "TODO"} ${objective.label} ${objective.current}/${objective.target}${targetStatus}`;
+        const copy = document.createElement("span");
+        copy.textContent = `${objective.complete ? "DONE" : "TODO"} ${objective.label} ${objective.current}/${objective.target}${targetStatus}`;
+        const track = document.createElement("span");
+        track.className = "objective-track";
+        const fill = document.createElement("span");
+        fill.className = "objective-fill";
+        fill.style.width = `${Math.min(100, (objective.current / objective.target) * 100)}%`;
+        track.append(fill);
+        item.replaceChildren(copy, track);
         return item;
       }));
       lastProgressSignature = progressSignature;
@@ -74,4 +95,11 @@ export function createHud() {
   }
 
   return { update };
+}
+
+function formatTime(seconds) {
+  const totalSeconds = Math.max(0, Math.ceil(seconds));
+  const minutes = Math.floor(totalSeconds / 60);
+  const remainder = totalSeconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
 }

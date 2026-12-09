@@ -21,9 +21,27 @@
 
       <section class="game-panel" aria-label="Bass Bounce game">
         <div class="game-topbar">
+          <div class="hud-cluster hud-cluster-primary">
+            <div class="score-readout">
+              <span class="hud-label">SCORE</span>
+              <strong id="score-count">000000</strong>
+            </div>
+            <div class="level-readout">
+              <span class="hud-label">LEVEL</span>
+              <strong id="level-number">01</strong>
+            </div>
+          </div>
           <div class="track-label">
             <span class="live-dot" aria-hidden="true"></span>
             <span id="level-name">NEON GROOVE</span>
+          </div>
+          <div class="timer-readout" aria-live="polite">
+            <span class="hud-label">TIME</span>
+            <strong id="timer-count">01:30</strong>
+          </div>
+          <div class="pulse-readout" aria-live="polite">
+            <span class="hud-label">PULSE</span>
+            <strong id="pulse-status">READY</strong>
           </div>
           <div class="beat-readout" aria-live="polite">
             <span class="beat-caption">BEAT</span>
