@@ -51,6 +51,75 @@ button {
   justify-content: space-between;
 }
 
+.hud-cluster {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
+.hud-cluster-secondary {
+  gap: 14px;
+}
+
+.score-readout,
+.level-readout,
+.timer-readout,
+.pulse-readout {
+  display: grid;
+  gap: 3px;
+  line-height: 1;
+}
+
+.hud-label,
+.beat-caption {
+  color: var(--muted);
+  font-family: "DM Mono", Consolas, monospace;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+}
+
+.score-readout strong,
+.level-readout strong,
+.timer-readout strong,
+.pulse-readout strong {
+  color: #f5f4ff;
+  font-family: "DM Mono", Consolas, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.score-readout strong {
+  color: var(--pink);
+}
+
+.level-readout {
+  padding-left: 18px;
+  border-left: 1px solid rgba(153, 159, 210, 0.18);
+}
+
+.timer-readout strong {
+  color: var(--cyan);
+}
+
+.timer-readout .timer-warning {
+  color: #ff9b7b;
+  animation: timer-pulse 900ms ease-in-out infinite alternate;
+}
+
+.pulse-ready {
+  color: var(--cyan) !important;
+}
+
+.pulse-waiting {
+  color: #a4a7c0 !important;
+}
+
+@keyframes timer-pulse {
+  to { opacity: 0.58; }
+}
+
 .game-header {
   margin-bottom: 20px;
 }
@@ -147,6 +216,30 @@ button {
   color: #a4a7c0;
   font-family: "DM Mono", Consolas, monospace;
   font-size: 10px;
+}
+
+.objective-progress > span {
+  display: grid;
+  grid-template-columns: auto 62px;
+  align-items: center;
+  gap: 8px;
+}
+
+.objective-track {
+  display: block;
+  width: 62px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(153, 159, 210, 0.18);
+}
+
+.objective-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  transition: width 180ms ease;
 }
 
 .objective-complete {
@@ -378,6 +471,35 @@ kbd {
 
   .beat-readout {
     gap: 6px;
+  }
+
+  .hud-cluster {
+    gap: 8px;
+  }
+
+  .hud-cluster-secondary {
+    gap: 7px;
+  }
+
+  .track-label,
+  .beat-readout .bpm-readout {
+    display: none;
+  }
+
+  .score-readout strong,
+  .level-readout strong,
+  .timer-readout strong,
+  .pulse-readout strong {
+    font-size: 11px;
+  }
+
+  .hud-label,
+  .beat-caption {
+    font-size: 8px;
+  }
+
+  .level-readout {
+    padding-left: 8px;
   }
 
   .health-readout {

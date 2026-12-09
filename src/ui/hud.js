@@ -26,7 +26,9 @@ export function createHud() {
   function update(state, level, player, objectives, canAdvance) {
     const beat = Math.floor(state.elapsed * level.bpm / 60) + 1;
     const levelIdNumber = Number.parseInt(level.id.replace("level-", ""), 10) || 1;
-    const pulseReady = state.mode === "playing" && player.grounded && player.pulseCooldownRemaining <= 0;
+    const pulseReady = (state.mode === "ready" || state.mode === "playing")
+      && player.grounded
+      && player.pulseCooldownRemaining <= 0;
     const pulseCharging = player.pulseCooldownRemaining > 0;
     levelName.textContent = level.name;
     levelNumber.textContent = String(levelIdNumber).padStart(2, "0");
