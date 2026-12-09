@@ -1,10 +1,10 @@
-export function drawPlatforms(context, platforms, beatPulse) {
+export function drawPlatforms(context, platforms, beatPulse, elapsed = 0) {
   for (const platform of platforms) {
-    drawPlatform(context, platform, beatPulse);
+    drawPlatform(context, platform, beatPulse, elapsed);
   }
 }
 
-export function drawPlatform(context, platform, beatPulse = 0) {
+export function drawPlatform(context, platform, beatPulse = 0, elapsed = 0) {
   const { x, y, width, height, ground } = platform;
   const edgeColor = ground ? "#ff63c3" : "#66f5e1";
   const body = context.createLinearGradient(0, y, 0, y + height);
@@ -42,6 +42,10 @@ export function drawPlatform(context, platform, beatPulse = 0) {
     context.fillStyle = "rgba(102, 245, 225, 0.54)";
     context.fillRect(x + 8, y + height, 2, 4);
     context.fillRect(x + width - 10, y + height, 2, 4);
+    const sweep = (Math.sin(elapsed * 2.2 + x * 0.01) + 1) / 2;
+    context.globalAlpha = 0.22;
+    context.fillStyle = "#d9fff8";
+    context.fillRect(x + 12 + sweep * Math.max(0, width - 30), y + 4, 13, 1);
   }
   context.restore();
 }

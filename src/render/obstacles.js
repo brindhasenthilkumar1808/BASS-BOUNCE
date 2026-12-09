@@ -1,12 +1,12 @@
-export function drawObstacles(context, obstacles, beatPulse) {
+export function drawObstacles(context, obstacles, beatPulse, elapsed = 0) {
   for (const obstacle of obstacles) {
-    drawObstacle(context, obstacle, beatPulse);
+    drawObstacle(context, obstacle, beatPulse, elapsed);
   }
 }
 
-export function drawObstacle(context, obstacle, beatPulse = 0) {
+export function drawObstacle(context, obstacle, beatPulse = 0, elapsed = 0) {
   if (obstacle.type === "moving-orb") {
-    drawMovingOrb(context, obstacle, beatPulse);
+    drawMovingOrb(context, obstacle, beatPulse, elapsed);
     return;
   }
   if (obstacle.type !== "spikes") {
@@ -40,7 +40,7 @@ export function drawObstacle(context, obstacle, beatPulse = 0) {
   context.restore();
 }
 
-function drawMovingOrb(context, obstacle, beatPulse) {
+function drawMovingOrb(context, obstacle, beatPulse, elapsed) {
   const { x, y, width, height, motion } = obstacle;
   const radius = Math.min(width, height) / 2;
   const centerX = x + width / 2;
@@ -85,6 +85,11 @@ function drawMovingOrb(context, obstacle, beatPulse) {
   context.lineWidth = 1;
   context.beginPath();
   context.arc(centerX, centerY, radius + 3, 0, Math.PI * 2);
+  context.stroke();
+  context.strokeStyle = `rgba(255, 99, 142, ${0.2 + beatPulse * 0.2})`;
+  context.lineWidth = 1;
+  context.beginPath();
+  context.arc(centerX, centerY, radius + 6 + Math.sin(elapsed * 5) * 1.5, elapsed * 2, elapsed * 2 + Math.PI * 1.35);
   context.stroke();
   context.restore();
 }

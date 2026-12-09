@@ -37,6 +37,16 @@ import { createHud } from "../ui/hud.js";
 import { createMenu } from "../ui/menu.js";
 import { createAudioSystem } from "../audio/audioSystem.js";
 import { WORLD } from "../world/coordinates.js";
+import {
+  clearVisualEffects,
+  createVisualEffects,
+  drawVisualEffects,
+  triggerCollisionEffect,
+  triggerLandingEffect,
+  triggerScreenTransition,
+  triggerTargetEffect,
+  updateVisualEffects,
+} from "../render/visualEffects.js";
 
 export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) {
   const state = createGameState();
@@ -47,6 +57,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
   const player = createPlayer(level.spawn);
   const pulseEffects = createPulseEffects();
   const completionEffects = createCompletionEffects();
+  const visualEffects = createVisualEffects();
   const hud = createHud();
   let audio;
   let input;
@@ -72,8 +83,8 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
 
     drawBackground(context, beatPhase);
     drawBoundaries(context, level.boundaries, WORLD.floorY, beatPhase);
-    drawPlatforms(context, level.platforms, beatPhase);
-    drawObstacles(context, hazards, beatPhase);
+    drawPlatforms(context, level.platforms, beatPhase, state.elapsed);
+    drawObstacles(context, hazards, beatPhase, state.elapsed);
     drawTargets(context, level.targets || [], progression.getActivatedTargetIds(), beatPhase);
     drawDestination(context, level.destination, beatPhase);
     drawPulseEffects(context, pulseEffects);
@@ -81,6 +92,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
     if (state.mode !== "ready") {
       drawPlayer(context, player, beatPhase);
     }
+    drawVisualEffects(context, visualEffects);
   }
 
   function frame(timestamp) {
@@ -111,7 +123,11 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
           level.bpm,
         );
         for (const targetId of progression.getActivatedTargetIds()) {
-          if (!activatedBefore.has(targetId)) audio?.target();
+          if (!activatedBefore.has(targetId)) {
+            audio?.target();
+            const target = level.targets?.find((candidate) => candidate.id === targetId);
+            if (target) triggerTargetEffect(visualEffects, target.x, target.y, target.color);
+          }
         }
         triggerPulseEffects(
           pulseEffects,
@@ -122,8 +138,20 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
       if (result.landedPlatform?.id) {
         progression.recordPlatformLanding(result.landedPlatform.id);
         state.addScore(250);
+        triggerLandingEffect(
+          visualEffects,
+          player.x + player.width / 2,
+          player.y + player.height,
+        );
       }
-      if (result.hazardHit) audio?.collision();
+      if (result.hazardHit) {
+        audio?.collision();
+        triggerCollisionEffect(
+          visualEffects,
+          player.x + player.width / 2,
+          player.y + player.height / 2,
+        );
+      }
       if (result.gameOver) state.gameOver();
       else if (player.grounded
         && intersectsAabb(player, level.destination)
@@ -142,6 +170,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
     }
 
     updateCompletionEffects(completionEffects, delta);
+    updateVisualEffects(visualEffects, delta);
     audio?.sync(state.mode === "complete" ? "victory" : state.mode, level.bpm);
     menu?.sync(state);
     hud.update(
@@ -169,6 +198,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
       resetHazardRuntime(hazards);
       clearPulseEffects(pulseEffects);
       clearCompletionEffects(completionEffects);
+      clearVisualEffects(visualEffects);
     }
 
     function loadNextLevel() {
@@ -225,6 +255,8 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
     resetPlayer(player, level.spawn);
     clearPulseEffects(pulseEffects);
     clearCompletionEffects(completionEffects);
+    clearVisualEffects(visualEffects);
+    triggerScreenTransition(visualEffects);
     if (shouldStart) state.start();
     lastFrameTime = 0;
     menu?.refresh();

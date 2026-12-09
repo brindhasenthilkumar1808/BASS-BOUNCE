@@ -1,7 +1,13 @@
+import { PLAYER_STATE } from "../player/player.js";
+
 export function drawPlayer(context, player, beatPulse) {
   const centerX = player.x + player.width / 2;
   const centerY = player.y + player.height / 2;
   const floating = player.grounded ? 0 : 1;
+  const idleBob = player.grounded ? Math.sin(player.animationTime * 4.5) * 1.2 : 0;
+  const lean = player.state === PLAYER_STATE.LAUNCHING
+    ? -0.08 * player.facing
+    : player.state === PLAYER_STATE.FALLING ? 0.06 * player.facing : 0;
 
   context.save();
   context.globalAlpha = 0.22 - floating * 0.08;
@@ -12,7 +18,14 @@ export function drawPlayer(context, player, beatPulse) {
   context.restore();
 
   context.save();
-  context.translate(centerX, centerY);
+  context.translate(centerX, centerY + idleBob);
+  context.rotate(lean);
+  if (player.state === PLAYER_STATE.LAUNCHING && !reducedMotion()) {
+    context.globalAlpha = 0.16;
+    context.fillStyle = "#ff63c3";
+    context.fillRect(-player.width / 2, 12, player.width, player.height * 0.7);
+    context.globalAlpha = 1;
+  }
   context.scale(player.squashX, player.squashY);
   if (player.invulnerabilityRemaining > 0 && Math.floor(player.invulnerabilityRemaining * 16) % 2 === 0) {
     context.globalAlpha = 0.35;
@@ -52,4 +65,9 @@ export function drawPlayer(context, player, beatPulse) {
   context.arc(0, -player.height / 2 + 3, 6, Math.PI, Math.PI * 2);
   context.stroke();
   context.restore();
+}
+
+function reducedMotion() {
+  return document.documentElement.classList.contains("reduced-motion")
+    || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
