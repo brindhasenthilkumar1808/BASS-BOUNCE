@@ -592,6 +592,25 @@ button {
   accent-color: var(--cyan);
 }
 
+.volume-setting {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+}
+
+.volume-setting input[type="range"] {
+  width: 110px;
+  height: 4px;
+}
+
+.volume-setting output {
+  min-width: 34px;
+  color: var(--cyan);
+  font-family: "DM Mono", Consolas, monospace;
+  font-size: 10px;
+  text-align: right;
+}
+
 .reduced-motion *,
 .reduced-motion *::before,
 .reduced-motion *::after {
@@ -921,5 +940,10 @@ kbd {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .game-over-prompt,
+  .victory-prompt {
+    animation: none;
   }
 }

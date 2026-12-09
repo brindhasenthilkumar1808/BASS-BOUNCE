@@ -12,6 +12,8 @@ export function createMenu({ campaign, onStartLevel }) {
   const continueCopy = document.querySelector("#menu-continue-copy");
   const reducedMotion = document.querySelector("#setting-reduced-motion");
   const quietMode = document.querySelector("#setting-quiet-mode");
+  const volumeControl = document.querySelector("#setting-volume");
+  const volumeValue = document.querySelector("#setting-volume-value");
   let activeScreen = "main";
   let messageTimer;
 
@@ -83,14 +85,24 @@ export function createMenu({ campaign, onStartLevel }) {
       settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
     } catch { /* Use defaults. */ }
     reducedMotion.checked = Boolean(settings.reducedMotion);
-    quietMode.checked = Boolean(settings.quietMode);
+    quietMode.checked = Boolean(settings.muted ?? settings.quietMode);
+    volumeControl.value = String(Number.isFinite(settings.volume) ? settings.volume : 0.7);
+    volumeValue.textContent = `${Math.round(Number(volumeControl.value) * 100)}%`;
     applySettings();
   }
 
   function saveSettings() {
-    const settings = { reducedMotion: reducedMotion.checked, quietMode: quietMode.checked };
+    const settings = {
+      reducedMotion: reducedMotion.checked,
+      quietMode: quietMode.checked,
+      muted: quietMode.checked,
+      volume: Number(volumeControl.value),
+    };
     document.documentElement.classList.toggle("reduced-motion", settings.reducedMotion);
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* Optional preference. */ }
+    window.dispatchEvent(new CustomEvent("bassbounce:audio-settings", {
+      detail: { volume: settings.volume, muted: settings.muted },
+    }));
   }
 
   function applySettings() {
@@ -130,6 +142,11 @@ export function createMenu({ campaign, onStartLevel }) {
     saveSettings();
   }
 
+  function onVolumeChange() {
+    volumeValue.textContent = `${Math.round(Number(volumeControl.value) * 100)}%`;
+    saveSettings();
+  }
+
   function onKeyDown(event) {
     if (event.code === "Escape" && root.hidden === false && activeScreen !== "main") {
       showScreen("main");
@@ -139,6 +156,7 @@ export function createMenu({ campaign, onStartLevel }) {
   root.addEventListener("click", onClick);
   reducedMotion.addEventListener("change", onSettingChange);
   quietMode.addEventListener("change", onSettingChange);
+  volumeControl.addEventListener("input", onVolumeChange);
   window.addEventListener("keydown", onKeyDown);
   loadSettings();
   updateContinueCopy();
@@ -157,6 +175,7 @@ export function createMenu({ campaign, onStartLevel }) {
       root.removeEventListener("click", onClick);
       reducedMotion.removeEventListener("change", onSettingChange);
       quietMode.removeEventListener("change", onSettingChange);
+      volumeControl.removeEventListener("input", onVolumeChange);
       window.removeEventListener("keydown", onKeyDown);
     },
   };

@@ -35,6 +35,7 @@ import {
 import { createGameState } from "../state/gameState.js";
 import { createHud } from "../ui/hud.js";
 import { createMenu } from "../ui/menu.js";
+import { createAudioSystem } from "../audio/audioSystem.js";
 import { WORLD } from "../world/coordinates.js";
 
 export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) {
@@ -47,6 +48,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
   const pulseEffects = createPulseEffects();
   const completionEffects = createCompletionEffects();
   const hud = createHud();
+  let audio;
   let input;
   let animationFrame = 0;
   let lastFrameTime = 0;
@@ -100,12 +102,17 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
       );
       if (result.pulseActivated) {
         state.addScore(100);
+        const activatedBefore = progression.getActivatedTargetIds();
+        audio?.pulse();
         progression.recordPulseLaunch(
           player.x + player.width / 2,
           player.y + player.height / 2,
           state.elapsed,
           level.bpm,
         );
+        for (const targetId of progression.getActivatedTargetIds()) {
+          if (!activatedBefore.has(targetId)) audio?.target();
+        }
         triggerPulseEffects(
           pulseEffects,
           player.x + player.width / 2,
@@ -116,6 +123,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
         progression.recordPlatformLanding(result.landedPlatform.id);
         state.addScore(250);
       }
+      if (result.hazardHit) audio?.collision();
       if (result.gameOver) state.gameOver();
       else if (player.grounded
         && intersectsAabb(player, level.destination)
@@ -134,6 +142,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
     }
 
     updateCompletionEffects(completionEffects, delta);
+    audio?.sync(state.mode === "complete" ? "victory" : state.mode, level.bpm);
     menu?.sync(state);
     hud.update(
       state,
@@ -178,6 +187,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
       render();
     }
 
+    audio = createAudioSystem(window);
     menu = createMenu({
       campaign,
       onStartLevel: (levelId) => loadLevel(levelId, true),
@@ -200,6 +210,8 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
     input = undefined;
     menu?.dispose();
     menu = undefined;
+    audio?.cleanup();
+    audio = undefined;
   }
 
   function loadLevel(levelId, shouldStart = false) {
