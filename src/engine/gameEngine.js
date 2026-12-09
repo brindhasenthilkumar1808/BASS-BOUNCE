@@ -103,6 +103,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
 
     if (state.mode === "playing") {
       state.advance(delta);
+      if (state.mode === "playing") {
       updateHazardRuntime(hazards, state.elapsed);
       const result = stepPhysics(
         player,
@@ -172,6 +173,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
       }
       updatePulseEffects(pulseEffects, delta);
       advancePlayerAnimation(player, delta);
+      }
     }
 
     updateCompletionEffects(completionEffects, delta);

@@ -54,6 +54,7 @@ export function createGameState() {
       if (mode === "playing") {
         elapsed += delta;
         timeRemaining = Math.max(0, timeRemaining - delta);
+        if (timeLimit > 0 && timeRemaining === 0) mode = "gameover";
       }
     },
   };
