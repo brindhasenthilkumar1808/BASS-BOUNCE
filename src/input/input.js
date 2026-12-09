@@ -4,6 +4,7 @@ const PULSE_KEYS = new Set(["Space", "ArrowUp", "KeyW"]);
 export function createInputController(state, resetPlayer, canvas, loadNextLevel, goToMenu) {
   const pressed = new Set();
   let pulseQueued = false;
+  const inputState = { horizontal: 0, pulse: false };
 
   function onKeyDown(event) {
     if (MOVEMENT_KEYS.has(event.code) || PULSE_KEYS.has(event.code)) {
@@ -121,11 +122,11 @@ export function createInputController(state, resetPlayer, canvas, loadNextLevel,
 
   return {
     read() {
-      const horizontal = Number(pressed.has("ArrowRight") || pressed.has("KeyD"))
+      inputState.horizontal = Number(pressed.has("ArrowRight") || pressed.has("KeyD"))
         - Number(pressed.has("ArrowLeft") || pressed.has("KeyA"));
-      const pulse = pulseQueued;
+      inputState.pulse = pulseQueued;
       pulseQueued = false;
-      return { horizontal, pulse };
+      return inputState;
     },
     dispose() {
       startButton.removeEventListener("click", onStartClick);

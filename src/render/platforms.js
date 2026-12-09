@@ -1,3 +1,5 @@
+const gradientCache = new WeakMap();
+
 export function drawPlatforms(context, platforms, beatPulse, elapsed = 0) {
   for (const platform of platforms) {
     drawPlatform(context, platform, beatPulse, elapsed);
@@ -7,9 +9,18 @@ export function drawPlatforms(context, platforms, beatPulse, elapsed = 0) {
 export function drawPlatform(context, platform, beatPulse = 0, elapsed = 0) {
   const { x, y, width, height, ground } = platform;
   const edgeColor = ground ? "#ff63c3" : "#66f5e1";
-  const body = context.createLinearGradient(0, y, 0, y + height);
-  body.addColorStop(0, ground ? "#30203e" : "#202944");
-  body.addColorStop(1, ground ? "#171629" : "#151b31");
+  let contextCache = gradientCache.get(context);
+  if (!contextCache) {
+    contextCache = new WeakMap();
+    gradientCache.set(context, contextCache);
+  }
+  let body = contextCache.get(platform);
+  if (!body) {
+    body = context.createLinearGradient(0, y, 0, y + height);
+    body.addColorStop(0, ground ? "#30203e" : "#202944");
+    body.addColorStop(1, ground ? "#171629" : "#151b31");
+    contextCache.set(platform, body);
+  }
 
   context.save();
   context.shadowColor = ground ? "rgba(255, 91, 194, 0.32)" : "rgba(102, 245, 225, 0.26)";

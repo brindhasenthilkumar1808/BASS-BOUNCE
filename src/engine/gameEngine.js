@@ -98,7 +98,9 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
 
   function frame(timestamp) {
     if (!initialized) return;
-    const delta = lastFrameTime ? Math.min((timestamp - lastFrameTime) / 1000, 0.05) : 0;
+    const delta = lastFrameTime
+      ? Math.max(0, Math.min((timestamp - lastFrameTime) / 1000, 0.05))
+      : 0;
     lastFrameTime = timestamp;
 
     if (state.mode === "playing") {

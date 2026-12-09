@@ -5,6 +5,7 @@ export function createHazardRuntime(hazards) {
     startY: hazard.y,
     previousX: hazard.x,
     previousY: hazard.y,
+    previousBounds: { ...hazard },
   }));
   for (const hazard of runtime) {
     if (!hazard.motion) continue;
@@ -27,6 +28,10 @@ export function resetHazardRuntime(hazards) {
   for (const hazard of hazards) {
     hazard.previousX = hazard.x;
     hazard.previousY = hazard.y;
+    if (hazard.previousBounds) {
+      hazard.previousBounds.x = hazard.x;
+      hazard.previousBounds.y = hazard.y;
+    }
     hazard.x = hazard.startX;
     hazard.y = hazard.startY;
   }
@@ -39,6 +44,10 @@ export function updateHazardRuntime(hazards, elapsed) {
 
     hazard.previousX = hazard.x;
     hazard.previousY = hazard.y;
+    if (hazard.previousBounds) {
+      hazard.previousBounds.x = hazard.x;
+      hazard.previousBounds.y = hazard.y;
+    }
 
     const { axis, min, max, speed, phase = 0 } = hazard.motion;
     const offset = (Math.sin(elapsed * speed + phase) + 1) / 2;

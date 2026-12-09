@@ -95,11 +95,14 @@ function sweepMovingHazard(player, displacementX, displacementY, hazard) {
 
   const hazardDeltaX = hazard.x - hazard.previousX;
   const hazardDeltaY = hazard.y - hazard.previousY;
+  const previousHazard = hazard.previousBounds || { ...hazard };
+  previousHazard.x = hazard.previousX;
+  previousHazard.y = hazard.previousY;
   const relativeContact = sweepAabb(
     player,
     displacementX - hazardDeltaX,
     displacementY - hazardDeltaY,
-    { ...hazard, x: hazard.previousX, y: hazard.previousY },
+    previousHazard,
   );
   return relativeContact;
 }

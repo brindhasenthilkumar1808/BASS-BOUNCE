@@ -44,11 +44,23 @@ export function updateVisualEffects(effects, delta) {
     particle.y += particle.velocityY * delta;
     particle.velocityY += 100 * delta;
   }
-  effects.particles = effects.particles.filter((particle) => particle.age < particle.lifetime);
+  let particleCount = 0;
+  for (const particle of effects.particles) {
+    if (particle.age < particle.lifetime) effects.particles[particleCount++] = particle;
+  }
+  effects.particles.length = particleCount;
   for (const ring of effects.rings) ring.age += delta;
-  effects.rings = effects.rings.filter((ring) => ring.age < ring.duration);
+  let ringCount = 0;
+  for (const ring of effects.rings) {
+    if (ring.age < ring.duration) effects.rings[ringCount++] = ring;
+  }
+  effects.rings.length = ringCount;
   for (const flash of effects.flashes) flash.age += delta;
-  effects.flashes = effects.flashes.filter((flash) => flash.age < flash.duration);
+  let flashCount = 0;
+  for (const flash of effects.flashes) {
+    if (flash.age < flash.duration) effects.flashes[flashCount++] = flash;
+  }
+  effects.flashes.length = flashCount;
 }
 
 export function drawVisualEffects(context, effects) {

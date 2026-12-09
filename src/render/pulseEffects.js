@@ -40,7 +40,11 @@ export function triggerPulseEffects(effects, x, y) {
 
 export function updatePulseEffects(effects, delta) {
   for (const wave of effects.waves) wave.age += delta;
-  effects.waves = effects.waves.filter((wave) => wave.age < wave.duration);
+  let waveCount = 0;
+  for (const wave of effects.waves) {
+    if (wave.age < wave.duration) effects.waves[waveCount++] = wave;
+  }
+  effects.waves.length = waveCount;
 
   for (const particle of effects.particles) {
     particle.age += delta;
@@ -48,7 +52,11 @@ export function updatePulseEffects(effects, delta) {
     particle.y += particle.velocityY * delta + 0.5 * PARTICLE_GRAVITY * delta * delta;
     particle.velocityY += PARTICLE_GRAVITY * delta;
   }
-  effects.particles = effects.particles.filter((particle) => particle.age < particle.lifetime);
+  let particleCount = 0;
+  for (const particle of effects.particles) {
+    if (particle.age < particle.lifetime) effects.particles[particleCount++] = particle;
+  }
+  effects.particles.length = particleCount;
 }
 
 export function drawPulseEffects(context, effects) {

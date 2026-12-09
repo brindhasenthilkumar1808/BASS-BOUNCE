@@ -35,11 +35,17 @@ const SKYLINE = [
   { x: 932, width: 50, height: 93 },
 ];
 
+const skyGradientCache = new WeakMap();
+
 export function drawBackground(context, beatPulse) {
-  const sky = context.createLinearGradient(0, 0, 0, WORLD.height);
-  sky.addColorStop(0, "#0b1022");
-  sky.addColorStop(0.52, "#15152d");
-  sky.addColorStop(1, "#101126");
+  let sky = skyGradientCache.get(context);
+  if (!sky) {
+    sky = context.createLinearGradient(0, 0, 0, WORLD.height);
+    sky.addColorStop(0, "#0b1022");
+    sky.addColorStop(0.52, "#15152d");
+    sky.addColorStop(1, "#101126");
+    skyGradientCache.set(context, sky);
+  }
   context.fillStyle = sky;
   context.fillRect(0, 0, WORLD.width, WORLD.height);
 

@@ -85,6 +85,7 @@ export function createLevelProgression(level, eventTarget = new EventTarget()) {
     throw new Error(`Unknown objective type in level ${level.id}: ${objective.type}`);
   });
   let completed = false;
+  const activatedTargetIds = new Set();
 
   function isObjectiveComplete(objective) {
     if (objective.type === "pulse-launches") return objective.count >= objective.target;
@@ -129,6 +130,7 @@ export function createLevelProgression(level, eventTarget = new EventTarget()) {
 
   function reset() {
     completed = false;
+    activatedTargetIds.clear();
     for (const objective of objectives) {
       if (objective.type === "pulse-launches") objective.count = 0;
       else if (objective.type === "platform-landings") objective.landedPlatforms.clear();
@@ -155,7 +157,10 @@ export function createLevelProgression(level, eventTarget = new EventTarget()) {
             Math.hypot(target.x - x, target.y - y) <= objective.pulseRadius
           ));
           if (precise && hitTargets.length === targets.length) {
-            for (const target of hitTargets) objective.targetStates.set(target.id, "activated");
+            for (const target of hitTargets) {
+              objective.targetStates.set(target.id, "activated");
+              activatedTargetIds.add(target.id);
+            }
             objective.lastFailure = "";
           } else {
             objective.lastFailure = precise
@@ -175,13 +180,7 @@ export function createLevelProgression(level, eventTarget = new EventTarget()) {
       }
     },
     getActivatedTargetIds() {
-      return new Set(objectives.flatMap((objective) => (
-        objective.type === "dual-pulse-targets"
-          ? new Set([...objective.targetStates]
-            .filter(([, state]) => state === "activated")
-            .map(([targetId]) => targetId))
-          : []
-      )));
+      return activatedTargetIds;
     },
     objectivesComplete,
     getProgress,
