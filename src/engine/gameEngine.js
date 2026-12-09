@@ -66,6 +66,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
   let resizeObserver;
   let initialized = false;
   let menu;
+  let levelPhysics = { ...physics, ...level.physics };
   state.configure({ timeLimit: level.timeLimit });
 
   function resizeCanvas() {
@@ -110,7 +111,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
         hazards,
         delta,
         WORLD,
-        physics,
+        levelPhysics,
       );
       if (result.pulseActivated) {
         state.addScore(100);
@@ -248,6 +249,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
     const nextLevel = campaign.startLevel(levelId);
     if (!nextLevel) return false;
     level = nextLevel;
+    levelPhysics = { ...physics, ...level.physics };
     progression = createLevelProgression(level, window);
     hazards = createHazardRuntime(level.hazards);
     state.configure({ timeLimit: level.timeLimit });
