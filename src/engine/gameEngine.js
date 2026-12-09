@@ -34,6 +34,7 @@ import {
 } from "../render/pulseEffects.js";
 import { createGameState } from "../state/gameState.js";
 import { createHud } from "../ui/hud.js";
+import { createMenu } from "../ui/menu.js";
 import { WORLD } from "../world/coordinates.js";
 
 export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) {
@@ -51,6 +52,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
   let lastFrameTime = 0;
   let resizeObserver;
   let initialized = false;
+  let menu;
   state.configure({ timeLimit: level.timeLimit });
 
   function resizeCanvas() {
@@ -132,6 +134,7 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
     }
 
     updateCompletionEffects(completionEffects, delta);
+    menu?.sync(state);
     hud.update(
       state,
       level,
@@ -162,23 +165,26 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
     function loadNextLevel() {
       if (state.mode !== "complete") return;
       const nextLevelId = campaign.getNextLevelId(level.id);
-      const nextLevel = nextLevelId && campaign.startLevel(nextLevelId);
-      if (!nextLevel) return;
-      level = nextLevel;
-      progression = createLevelProgression(level, window);
-      hazards = createHazardRuntime(level.hazards);
-      state.configure({ timeLimit: level.timeLimit });
+      if (nextLevelId) loadLevel(nextLevelId, true);
+    }
+
+    function goToMenu() {
       state.restart();
-      resetPlayer(player, level.spawn);
-      clearPulseEffects(pulseEffects);
-      clearCompletionEffects(completionEffects);
+      resetCurrentLevel();
       lastFrameTime = 0;
+      menu?.refresh();
+      menu?.sync(state);
       hud.update(state, level, player, progression.getProgress(), false);
       render();
     }
 
-    input = createInputController(state, resetCurrentLevel, canvas, loadNextLevel);
+    menu = createMenu({
+      campaign,
+      onStartLevel: (levelId) => loadLevel(levelId, true),
+    });
+    input = createInputController(state, resetCurrentLevel, canvas, loadNextLevel, goToMenu);
     lastFrameTime = 0;
+    menu.sync(state);
     hud.update(state, level, player, progression.getProgress(), false);
     render();
     animationFrame = window.requestAnimationFrame(frame);
@@ -192,6 +198,28 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
     resizeObserver = undefined;
     input.dispose();
     input = undefined;
+    menu?.dispose();
+    menu = undefined;
+  }
+
+  function loadLevel(levelId, shouldStart = false) {
+    const nextLevel = campaign.startLevel(levelId);
+    if (!nextLevel) return false;
+    level = nextLevel;
+    progression = createLevelProgression(level, window);
+    hazards = createHazardRuntime(level.hazards);
+    state.configure({ timeLimit: level.timeLimit });
+    state.restart();
+    resetPlayer(player, level.spawn);
+    clearPulseEffects(pulseEffects);
+    clearCompletionEffects(completionEffects);
+    if (shouldStart) state.start();
+    lastFrameTime = 0;
+    menu?.refresh();
+    menu?.sync(state);
+    hud.update(state, level, player, progression.getProgress(), false);
+    render();
+    return true;
   }
 
   return { initialize, cleanup };

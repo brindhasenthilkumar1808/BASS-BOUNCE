@@ -61,6 +61,46 @@
             Your browser does not support HTML Canvas.
           </canvas>
           <div class="canvas-vignette" aria-hidden="true"></div>
+          <div class="main-menu" id="main-menu" aria-label="Main menu">
+            <section class="menu-screen menu-main-screen is-active" data-menu-screen="main">
+              <p class="menu-kicker">A RHYTHM PLATFORMER</p>
+              <h1 id="menu-title">BASS<br><span>BOUNCE</span></h1>
+              <p class="menu-tagline">Find the pocket. Ride the drop.</p>
+              <div class="menu-actions">
+                <button class="menu-button menu-button-primary" id="menu-play" data-menu-action="play" type="button">Play</button>
+                <p class="menu-continue-copy" id="menu-continue-copy">Start the first drop</p>
+                <button class="menu-button" data-menu-action="levels" type="button">Level select</button>
+                <button class="menu-button" data-menu-action="instructions" type="button">Instructions</button>
+                <button class="menu-button" data-menu-action="settings" type="button">Settings</button>
+              </div>
+              <p class="menu-shortcut"><kbd>ENTER</kbd> select <span>·</span> <kbd>ESC</kbd> back</p>
+            </section>
+
+            <section class="menu-screen menu-panel-screen" data-menu-screen="levels" aria-hidden="true">
+              <div class="menu-panel-heading"><button class="menu-back" data-menu-action="back" type="button">← Back</button><span>Level select</span></div>
+              <p class="menu-panel-copy">Choose a drop you have unlocked.</p>
+              <div class="level-grid" id="level-grid"></div>
+              <p class="menu-message" id="menu-message" role="status" aria-live="polite"></p>
+            </section>
+
+            <section class="menu-screen menu-panel-screen" data-menu-screen="instructions" aria-hidden="true">
+              <div class="menu-panel-heading"><button class="menu-back" data-menu-action="back" type="button">← Back</button><span>Instructions</span></div>
+              <div class="instruction-list">
+                <p><kbd>A</kbd><kbd>D</kbd><span>Move left and right.</span></p>
+                <p><kbd>SPACE</kbd><span>Release a bass pulse while grounded.</span></p>
+                <p><kbd>ESC</kbd><span>Pause the track and take a breather.</span></p>
+                <p><span class="instruction-dot instruction-dot-cyan"></span><span>Clear every objective, then reach the exit.</span></p>
+              </div>
+            </section>
+
+            <section class="menu-screen menu-panel-screen" data-menu-screen="settings" aria-hidden="true">
+              <div class="menu-panel-heading"><button class="menu-back" data-menu-action="back" type="button">← Back</button><span>Settings</span></div>
+              <div class="settings-list">
+                <label><span><b>Reduced motion</b><small>Keep the interface calm.</small></span><input id="setting-reduced-motion" type="checkbox"></label>
+                <label><span><b>Quiet mode</b><small>Mute future game audio cues.</small></span><input id="setting-quiet-mode" type="checkbox"></label>
+              </div>
+            </section>
+          </div>
           <div class="start-prompt" id="start-prompt">
             <p class="eyebrow">FIND YOUR RHYTHM</p>
             <h1>Ready to<br><span>bounce?</span></h1>
@@ -76,14 +116,18 @@
           </div>
           <div class="pause-prompt game-over-prompt" id="gameover-prompt" hidden>
             <p class="eyebrow">OUT OF GROOVE</p>
-            <h2>One more try?</h2>
-            <p class="prompt-copy">Watch the spikes and find your rhythm.</p>
+            <h2>Find the pocket.</h2>
+            <p class="prompt-copy">The drop got away. Your run is safe to retry.</p>
+            <div class="result-stats"><span><small>FINAL SCORE</small><strong id="gameover-score">000000</strong></span><span><small>TIME IN RUN</small><strong id="gameover-time">00:00</strong></span></div>
+            <div class="result-actions"><button class="button button-quiet" id="gameover-menu" type="button">Main menu</button></div>
             <button class="button button-primary" id="gameover-restart" type="button">Play again <span aria-hidden="true">→</span></button>
           </div>
           <div class="pause-prompt victory-prompt" id="victory-prompt" hidden>
             <p class="eyebrow">LEVEL COMPLETE</p>
             <h2>In the groove!</h2>
             <p class="prompt-copy" id="victory-copy">Every objective cleared. You owned the beat.</p>
+            <div class="result-stats"><span><small>FINAL SCORE</small><strong id="final-score">000000</strong></span><span><small>COMPLETION TIME</small><strong id="completion-time">00:00</strong></span></div>
+            <div class="result-actions"><button class="button button-quiet" id="victory-retry" type="button">Retry</button><button class="button button-quiet" id="victory-menu" type="button">Main menu</button></div>
             <button class="button button-primary" id="next-level-button" type="button" hidden>Continue to Level 2 <span aria-hidden="true">→</span></button>
           </div>
         </div>

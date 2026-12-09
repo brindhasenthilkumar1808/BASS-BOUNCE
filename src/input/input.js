@@ -1,7 +1,7 @@
 const MOVEMENT_KEYS = new Set(["ArrowLeft", "ArrowRight", "KeyA", "KeyD"]);
 const PULSE_KEYS = new Set(["Space", "ArrowUp", "KeyW"]);
 
-export function createInputController(state, resetPlayer, canvas, loadNextLevel) {
+export function createInputController(state, resetPlayer, canvas, loadNextLevel, goToMenu) {
   const pressed = new Set();
   let pulseQueued = false;
 
@@ -81,6 +81,16 @@ export function createInputController(state, resetPlayer, canvas, loadNextLevel)
     start();
   }
 
+  function onVictoryRetryClick() {
+    restart();
+    start();
+  }
+
+  function onMainMenuClick() {
+    clearQueuedInput();
+    goToMenu();
+  }
+
   function onNextLevelClick() {
     if (state.mode !== "complete") return;
     clearQueuedInput();
@@ -92,12 +102,18 @@ export function createInputController(state, resetPlayer, canvas, loadNextLevel)
   const pauseButton = document.querySelector("#pause-button");
   const restartButton = document.querySelector("#restart-button");
   const gameOverRestartButton = document.querySelector("#gameover-restart");
+  const victoryRetryButton = document.querySelector("#victory-retry");
+  const gameOverMenuButton = document.querySelector("#gameover-menu");
+  const victoryMenuButton = document.querySelector("#victory-menu");
   const nextLevelButton = document.querySelector("#next-level-button");
   startButton.addEventListener("click", onStartClick);
   resumeButton.addEventListener("click", onResumeClick);
   pauseButton.addEventListener("click", onPauseClick);
   restartButton.addEventListener("click", onRestartClick);
   gameOverRestartButton.addEventListener("click", onGameOverRestartClick);
+  victoryRetryButton.addEventListener("click", onVictoryRetryClick);
+  gameOverMenuButton.addEventListener("click", onMainMenuClick);
+  victoryMenuButton.addEventListener("click", onMainMenuClick);
   nextLevelButton.addEventListener("click", onNextLevelClick);
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
@@ -117,6 +133,9 @@ export function createInputController(state, resetPlayer, canvas, loadNextLevel)
       pauseButton.removeEventListener("click", onPauseClick);
       restartButton.removeEventListener("click", onRestartClick);
       gameOverRestartButton.removeEventListener("click", onGameOverRestartClick);
+      victoryRetryButton.removeEventListener("click", onVictoryRetryClick);
+      gameOverMenuButton.removeEventListener("click", onMainMenuClick);
+      victoryMenuButton.removeEventListener("click", onMainMenuClick);
       nextLevelButton.removeEventListener("click", onNextLevelClick);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);

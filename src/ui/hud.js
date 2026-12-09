@@ -13,6 +13,10 @@ export function createHud() {
   const gameOverPrompt = document.querySelector("#gameover-prompt");
   const victoryPrompt = document.querySelector("#victory-prompt");
   const victoryCopy = document.querySelector("#victory-copy");
+  const finalScore = document.querySelector("#final-score");
+  const completionTime = document.querySelector("#completion-time");
+  const gameOverScore = document.querySelector("#gameover-score");
+  const gameOverTime = document.querySelector("#gameover-time");
   const nextLevelButton = document.querySelector("#next-level-button");
   const levelLockHint = document.querySelector("#level-lock-hint");
   const objectiveProgress = document.querySelector("#objective-progress");
@@ -35,6 +39,10 @@ export function createHud() {
     scoreCount.textContent = String(state.score).padStart(6, "0");
     timerCount.textContent = formatTime(state.timeRemaining);
     timerCount.classList.toggle("timer-warning", state.timeRemaining > 0 && state.timeRemaining <= 10);
+    finalScore.textContent = String(state.score).padStart(6, "0");
+    completionTime.textContent = formatTime(state.elapsed);
+    gameOverScore.textContent = String(state.score).padStart(6, "0");
+    gameOverTime.textContent = formatTime(state.elapsed);
     pulseStatus.textContent = pulseReady ? "READY" : pulseCharging ? "CHARGING" : "AIRBORNE";
     pulseStatus.className = pulseReady ? "pulse-ready" : "pulse-waiting";
     healthCount.textContent = `${player.health}/${player.maxHealth}`;
