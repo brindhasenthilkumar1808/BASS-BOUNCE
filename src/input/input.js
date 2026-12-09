@@ -1,7 +1,7 @@
 const MOVEMENT_KEYS = new Set(["ArrowLeft", "ArrowRight", "KeyA", "KeyD"]);
 const PULSE_KEYS = new Set(["Space", "ArrowUp", "KeyW"]);
 
-export function createInputController(state, resetPlayer, canvas) {
+export function createInputController(state, resetPlayer, canvas, loadNextLevel) {
   const pressed = new Set();
   let pulseQueued = false;
 
@@ -81,16 +81,24 @@ export function createInputController(state, resetPlayer, canvas) {
     start();
   }
 
+  function onNextLevelClick() {
+    if (state.mode !== "complete") return;
+    clearQueuedInput();
+    loadNextLevel();
+  }
+
   const startButton = document.querySelector("#start-button");
   const resumeButton = document.querySelector("#resume-button");
   const pauseButton = document.querySelector("#pause-button");
   const restartButton = document.querySelector("#restart-button");
   const gameOverRestartButton = document.querySelector("#gameover-restart");
+  const nextLevelButton = document.querySelector("#next-level-button");
   startButton.addEventListener("click", onStartClick);
   resumeButton.addEventListener("click", onResumeClick);
   pauseButton.addEventListener("click", onPauseClick);
   restartButton.addEventListener("click", onRestartClick);
   gameOverRestartButton.addEventListener("click", onGameOverRestartClick);
+  nextLevelButton.addEventListener("click", onNextLevelClick);
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   canvas.addEventListener("pointerdown", onCanvasPointerDown);
@@ -109,6 +117,7 @@ export function createInputController(state, resetPlayer, canvas) {
       pauseButton.removeEventListener("click", onPauseClick);
       restartButton.removeEventListener("click", onRestartClick);
       gameOverRestartButton.removeEventListener("click", onGameOverRestartClick);
+      nextLevelButton.removeEventListener("click", onNextLevelClick);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       canvas.removeEventListener("pointerdown", onCanvasPointerDown);

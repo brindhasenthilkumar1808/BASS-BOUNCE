@@ -8,6 +8,9 @@ export function createHud() {
   const pausePrompt = document.querySelector("#pause-prompt");
   const gameOverPrompt = document.querySelector("#gameover-prompt");
   const victoryPrompt = document.querySelector("#victory-prompt");
+  const victoryCopy = document.querySelector("#victory-copy");
+  const nextLevelButton = document.querySelector("#next-level-button");
+  const levelLockHint = document.querySelector("#level-lock-hint");
   const objectiveProgress = document.querySelector("#objective-progress");
   const startButton = document.querySelector("#start-button");
   const pauseButton = document.querySelector("#pause-button");
@@ -16,12 +19,14 @@ export function createHud() {
 
   let lastProgressSignature = "";
 
-  function update(state, level, player, objectives) {
+  function update(state, level, player, objectives, canAdvance) {
     const beat = Math.floor(state.elapsed * level.bpm / 60) + 1;
     levelName.textContent = level.name;
     healthCount.textContent = `${player.health}/${player.maxHealth}`;
     bpmReadout.textContent = `${level.bpm} BPM`;
     beatCount.textContent = state.mode === "ready" ? "—" : String(beat).padStart(2, "0");
+    const targetObjective = objectives.find((objective) => objective.id === "dual-pulse-targets");
+    const targetFailure = targetObjective?.failure;
     status.textContent = state.mode === "ready"
       ? "Ready when you are"
       : state.mode === "gameover"
@@ -34,26 +39,34 @@ export function createHud() {
           ? "Spike hit - bounce back!"
         : player.pulseCooldownRemaining > 0
           ? "Bass recharging"
-          : player.grounded
+        : targetFailure || (player.grounded
             ? "Pulse ready"
-            : "Pulse ready on landing";
+            : "Pulse ready on landing");
     startPrompt.hidden = state.mode !== "ready";
     pausePrompt.hidden = state.mode !== "paused";
     gameOverPrompt.hidden = state.mode !== "gameover";
     victoryPrompt.hidden = state.mode !== "complete";
+    nextLevelButton.hidden = !canAdvance;
+    levelLockHint.hidden = level.id !== "level-1";
+    victoryCopy.textContent = canAdvance
+      ? "Both targets are waiting. Level 2 is unlocked!"
+      : "Every objective cleared. You owned the beat.";
     startButton.hidden = state.mode !== "ready";
     pauseButton.hidden = state.mode !== "playing";
     resumeButton.hidden = state.mode !== "paused";
     restartButton.hidden = state.mode === "ready";
 
     const progressSignature = objectives
-      .map(({ id, current, target, complete }) => `${id}:${current}/${target}:${complete}`)
+      .map(({ id, label, current, target, complete, targets }) => `${id}:${label}:${current}/${target}:${complete}:${targets.map(({ id: targetId, state }) => `${targetId}-${state}`).join(",")}`)
       .join("|");
     if (progressSignature !== lastProgressSignature) {
       objectiveProgress.replaceChildren(...objectives.map((objective) => {
         const item = document.createElement("span");
         item.className = objective.complete ? "objective-complete" : "objective-pending";
-        item.textContent = `${objective.complete ? "DONE" : "TODO"} ${objective.label} ${objective.current}/${objective.target}`;
+        const targetStatus = objective.targets.length > 0
+          ? ` · ${objective.targets.map(({ id, state }) => `${id.replace("target-", "").toUpperCase()} ${state === "activated" ? "SYNCED" : "READY"}`).join(" · ")}`
+          : "";
+        item.textContent = `${objective.complete ? "DONE" : "TODO"} ${objective.label} ${objective.current}/${objective.target}${targetStatus}`;
         return item;
       }));
       lastProgressSignature = progressSignature;

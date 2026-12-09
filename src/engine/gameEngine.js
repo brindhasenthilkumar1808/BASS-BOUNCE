@@ -1,6 +1,12 @@
 import { createInputController } from "../input/input.js";
-import { getLevel } from "../levels/levels.js";
+import { getLevel, getLevelIds } from "../levels/levels.js";
 import { createLevelProgression } from "../levels/progression.js";
+import { createCampaignProgression } from "../levels/campaignProgression.js";
+import {
+  createHazardRuntime,
+  resetHazardRuntime,
+  updateHazardRuntime,
+} from "../levels/hazardRuntime.js";
 import { intersectsAabb } from "../physics/collision.js";
 import { advancePlayerAnimation, createPlayer, resetPlayer } from "../player/player.js";
 import { stepPhysics } from "../physics/physics.js";
@@ -18,6 +24,7 @@ import {
 import { drawObstacles } from "../render/obstacles.js";
 import { drawPlatforms } from "../render/platforms.js";
 import { drawPlayer } from "../render/player.js";
+import { drawTargets } from "../render/targets.js";
 import {
   clearPulseEffects,
   createPulseEffects,
@@ -31,8 +38,10 @@ import { WORLD } from "../world/coordinates.js";
 
 export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) {
   const state = createGameState();
-  const level = getLevel("neon-groove");
-  const progression = createLevelProgression(level, window);
+  const campaign = createCampaignProgression(getLevelIds(), window);
+  let level = getLevel("level-1");
+  let progression = createLevelProgression(level, window);
+  let hazards = createHazardRuntime(level.hazards);
   const player = createPlayer(level.spawn);
   const pulseEffects = createPulseEffects();
   const completionEffects = createCompletionEffects();
@@ -59,7 +68,8 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
     drawBackground(context, beatPhase);
     drawBoundaries(context, level.boundaries, WORLD.floorY, beatPhase);
     drawPlatforms(context, level.platforms, beatPhase);
-    drawObstacles(context, level.hazards, beatPhase);
+    drawObstacles(context, hazards, beatPhase);
+    drawTargets(context, level.targets || [], progression.getActivatedTargetIds(), beatPhase);
     drawDestination(context, level.destination, beatPhase);
     drawPulseEffects(context, pulseEffects);
     drawCompletionEffects(context, completionEffects);
@@ -75,17 +85,23 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
 
     if (state.mode === "playing") {
       state.advance(delta);
+      updateHazardRuntime(hazards, state.elapsed);
       const result = stepPhysics(
         player,
         input.read(),
         level.platforms,
-        level.hazards,
+        hazards,
         delta,
         WORLD,
         physics,
       );
       if (result.pulseActivated) {
-        progression.recordPulseLaunch();
+        progression.recordPulseLaunch(
+          player.x + player.width / 2,
+          player.y + player.height / 2,
+          state.elapsed,
+          level.bpm,
+        );
         triggerPulseEffects(
           pulseEffects,
           player.x + player.width / 2,
@@ -111,7 +127,15 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
     }
 
     updateCompletionEffects(completionEffects, delta);
-    hud.update(state, level, player, progression.getProgress());
+    hud.update(
+      state,
+      level,
+      player,
+      progression.getProgress(),
+      state.mode === "complete"
+        && level.id === "level-1"
+        && campaign.isUnlocked("level-2"),
+    );
     render();
     animationFrame = window.requestAnimationFrame(frame);
   }
@@ -122,14 +146,31 @@ export function createGameEngine({ canvas, context, physics = PLAYER_PHYSICS }) 
     resizeCanvas();
     resizeObserver = new ResizeObserver(resizeCanvas);
     resizeObserver.observe(canvas);
-    input = createInputController(state, () => {
+    function resetCurrentLevel() {
       resetPlayer(player, level.spawn);
       progression.reset();
+      resetHazardRuntime(hazards);
       clearPulseEffects(pulseEffects);
       clearCompletionEffects(completionEffects);
-    }, canvas);
+    }
+
+    function loadNextLevel() {
+      if (state.mode !== "complete" || !campaign.isUnlocked("level-2")) return;
+      level = getLevel("level-2");
+      progression = createLevelProgression(level, window);
+      hazards = createHazardRuntime(level.hazards);
+      state.restart();
+      resetPlayer(player, level.spawn);
+      clearPulseEffects(pulseEffects);
+      clearCompletionEffects(completionEffects);
+      lastFrameTime = 0;
+      hud.update(state, level, player, progression.getProgress(), false);
+      render();
+    }
+
+    input = createInputController(state, resetCurrentLevel, canvas, loadNextLevel);
     lastFrameTime = 0;
-    hud.update(state, level, player, progression.getProgress());
+    hud.update(state, level, player, progression.getProgress(), false);
     render();
     animationFrame = window.requestAnimationFrame(frame);
   }

@@ -238,6 +238,12 @@ button {
   font-size: 13px;
 }
 
+.level-lock-hint {
+  margin: -10px 0 18px;
+  color: #898ba6;
+  font-size: 11px;
+}
+
 .button {
   min-height: 42px;
   border: 0;

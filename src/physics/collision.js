@@ -78,12 +78,30 @@ function findEarliestCollision(player, displacementX, displacementY, platforms, 
   }
 
   for (const hazard of hazards) {
-    const contact = sweepAabb(player, displacementX, displacementY, hazard);
+    const contact = sweepMovingHazard(player, displacementX, displacementY, hazard);
     if (contact && (!earliest || contact.time < earliest.time)) {
       earliest = { ...contact, kind: "hazard", target: hazard };
     }
   }
   return earliest;
+}
+
+// Test against the hazard's whole frame-to-frame path. This prevents a moving
+// orb from tunnelling through the player when it crosses between render frames.
+function sweepMovingHazard(player, displacementX, displacementY, hazard) {
+  const contact = sweepAabb(player, displacementX, displacementY, hazard);
+  if (contact) return contact;
+  if (!Number.isFinite(hazard.previousX) || !Number.isFinite(hazard.previousY)) return null;
+
+  const hazardDeltaX = hazard.x - hazard.previousX;
+  const hazardDeltaY = hazard.y - hazard.previousY;
+  const relativeContact = sweepAabb(
+    { ...player, x: player.x - hazardDeltaX, y: player.y - hazardDeltaY },
+    displacementX - hazardDeltaX,
+    displacementY - hazardDeltaY,
+    { ...hazard, x: hazard.previousX, y: hazard.previousY },
+  );
+  return relativeContact;
 }
 
 export function moveWithCollisions(player, displacementX, displacementY, platforms, hazards) {
